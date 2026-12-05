@@ -4,13 +4,18 @@ import { tileMarkup } from "./views/view-helpers.js";
 
 function propMarkup(prop, selection) {
   const selected = selection?.kind === "prop" && selection.id === prop.id;
+  const thumb = prop.modelUrl
+    ? prop.renderKind === "splat"
+      ? `<img data-thumb-splat="${escapeHtml(prop.modelUrl)}" alt="">`
+      : `<img data-thumb-model="${escapeHtml(prop.modelUrl)}"
+          data-thumb-scale="${escapeHtml(Number.isFinite(prop.scale) ? prop.scale : 1)}" alt="">`
+    : "";
   return `<div class="room-picker-entry" role="listitem">
     <button type="button" class="room-picker-prop" data-room-picker-prop="${escapeHtml(prop.id)}"
       aria-label="${escapeHtml(prop.label)}" aria-pressed="${selected}" title="${escapeHtml(prop.label)}">
       <span class="room-picker-art">
         <span class="room-picker-fallback" aria-hidden="true">◇</span>
-        ${prop.modelUrl ? `<img data-thumb-model="${escapeHtml(prop.modelUrl)}"
-          data-thumb-scale="${escapeHtml(Number.isFinite(prop.scale) ? prop.scale : 1)}" alt="">` : ""}
+        ${thumb}
       </span>
     </button>
     <span class="room-picker-label" aria-hidden="true">${escapeHtml(prop.label)}</span>

@@ -129,7 +129,7 @@ export function createBoardOutlines(renderer, camera) {
     if (!record.model || record.outlines) return;
     record.outlines = [];
     record.model.traverse(source => {
-      if (!source.isMesh || !source.geometry) return;
+      if (!source.isMesh || !source.geometry || source.userData?.noOutline) return;
       const proxy = source.isSkinnedMesh
         ? new THREE.SkinnedMesh(source.geometry, stencilMaterial)
         : new THREE.Mesh(source.geometry, stencilMaterial);

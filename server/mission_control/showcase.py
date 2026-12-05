@@ -95,8 +95,25 @@ class EntryShowcase:
         self.manifest()
         return self._allowed_models
 
+    @staticmethod
+    def _entry_model_name(definition: PropDefinition, propset_path: Path) -> str | None:
+        """Return a GLB the pre-login diorama can load.
+
+        Curated props may have been converted to Gaussian splats, but the entry
+        scene is GLB-only. Reuse the checked-in legacy GLB when one exists; a
+        splat without legacy art is simply skipped.
+        """
+
+        if definition.render_kind == "model":
+            return definition.model_name or None
+        if definition.render_kind != "splat" or not definition.model_name:
+            return None
+        legacy = Path(definition.model_name).with_suffix(".glb").name
+        return legacy if (propset_path / legacy).is_file() else None
+
     def _build(self) -> dict[str, object]:
         loaded: dict[str, dict[str, PropDefinition]] = {}
+        paths: dict[str, Path] = {}
         props: list[dict[str, object]] = []
         for pick in CURATED_PROPS:
             try:
@@ -107,17 +124,16 @@ class EntryShowcase:
                         continue
                     definitions = load_propset(propset_path)
                     loaded[pick.propset] = definitions
+                    paths[pick.propset] = propset_path
                 definition = definitions.get(pick.prop_id)
-                if (
-                    definition is None
-                    or definition.render_kind != "model"
-                    or not definition.model_name
-                    or definition.model_missing
-                ):
+                if definition is None or definition.model_missing:
                     continue
-                model_name = quote(definition.model_name, safe="")
+                entry_model = self._entry_model_name(definition, paths[pick.propset])
+                if not entry_model:
+                    continue
+                model_name = quote(entry_model, safe="")
                 # The entry collage deliberately previews locked marketplace props.
-                self._allowed_models.add((definition.source, definition.model_name))
+                self._allowed_models.add((definition.source, entry_model))
                 props.append(
                     {
                         "id": definition.id,

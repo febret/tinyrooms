@@ -18,6 +18,8 @@ input, select, textarea { max-width: 100%; }
 .ab-preview-media canvas { width: 100%; height: 100%; }
 .ab-preview-media audio { position: static; }
 .ab-preview-media > p, .ab-preview-media > div { position: static; color: var(--ab-muted); font-size: 13px; text-align: center; }
+.ab-splat-preview { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.ab-splat-preview figcaption { color: var(--ab-muted); font-size: 12px; }
 .ab-preview-info { position: absolute; left: 12px; bottom: 12px; max-width: min(440px, calc(100% - 24px)); padding: 8px 10px; background: rgba(6, 23, 31, .84); pointer-events: none; font-size: 12px; }
 .ab-preview-info:empty { display: none; }
 .ab-preview-info h2, .ab-preview-info h3 { margin: 0 0 2px; font-size: 16px; }

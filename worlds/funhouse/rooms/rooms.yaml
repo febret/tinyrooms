@@ -1,0 +1,182 @@
+midway:
+  label: The Giggling Gate
+  description: Strings of bulbs, a striped stage, and a clown-faced arch that laughs when the wind moves.
+  board_type: diorama
+  board_design: splat-gallery
+  board_design_options:
+    theme: midway
+    scene: midway-gate.spz
+    backdrop: midway.png
+    size: 1.65
+    radius: 5.2
+    spin: 0
+    yaw: 90
+    particles: 1600
+    satellites:
+    - {file: propset:funhouse/gumball-machine.spz, angle: 42, radius: 3.6, height: 0.5, scale: 0.72, speed: 7}
+  board_image: midway.png
+  board_image_style: stretch
+  palette: ['#2a1638', '#ffcf7a', '#e34b4b', '#4fd6c8']
+  grid: [0, 0, 0]
+  environment: night
+  editor:
+    environment: [palette]
+  props:
+    ticket-dispenser:
+      prop: ticket-dispenser
+      pos: [12, 62, 0]
+      rot: [0, 22, 0]
+      scale: 1.35
+    elephant-popcorn-cart:
+      prop: elephant-popcorn-cart
+      pos: [88, 60, 0]
+      rot: [0, -24, 0]
+      scale: 1.25
+    clown-head-lamp:
+      prop: clown-head-lamp
+      pos: [18, 24, 0]
+      rot: [0, 15, 0]
+      scale: 1.3
+    ring-toss-bottles:
+      prop: ring-toss-bottles
+      pos: [80, 26, 0]
+      rot: [0, -18, 0]
+      scale: 1.35
+
+mirror-hall:
+  label: The Hall of Mirrors
+  description: A faceted idol turns in the dark. Every mirror shows the same room, but not the same you.
+  board_type: diorama
+  board_design: splat-gallery
+  board_design_options:
+    theme: mirror
+    scene: mirror-idol.spz
+    backdrop: mirror-hall.png
+    size: 1.65
+    radius: 4.6
+    spin: 6
+    yaw: 35
+    particles: 1100
+    satellites:
+    - {file: propset:funhouse/hand-mirror.spz, angle: 200, radius: 3.3, height: 0.9, scale: 0.55, speed: -5}
+    - {file: propset:funhouse/masked-doll.spz, angle: 20, radius: 3.5, height: 0.4, scale: 0.5, speed: -3}
+  board_image: mirror-hall.png
+  board_image_style: stretch
+  palette: ['#081820', '#4fd6c8', '#a06bff', '#e8f6ff']
+  grid: [0, -1, 0]
+  environment: night
+  editor:
+    environment: [palette]
+  props:
+    hand-mirror:
+      prop: hand-mirror
+      pos: [16, 66, 0]
+      rot: [0, 24, 0]
+      scale: 1.3
+    masked-doll:
+      prop: masked-doll
+      pos: [84, 62, 0]
+      rot: [0, -22, 0]
+      scale: 1.4
+    gumball-machine:
+      prop: gumball-machine
+      pos: [20, 26, 0]
+      rot: [0, 12, 0]
+      scale: 1.2
+    jack-in-the-box:
+      prop: jack-in-the-box
+      pos: [80, 28, 0]
+      rot: [0, -16, 0]
+      scale: 1.2
+
+carousel:
+  label: The Carousel
+  description: A gilded heart of painted horses and lantern light. The music box has no off switch.
+  board_type: diorama
+  board_design: splat-gallery
+  board_design_options:
+    theme: carousel
+    decor: bunting
+    scene: carousel-heart.spz
+    backdrop: carousel.png
+    size: 1.75
+    radius: 5.4
+    spin: 8
+    particles: 1800
+    satellites:
+    - {file: propset:funhouse/carousel-horse.spz, angle: 0, radius: 3.9, height: 0.55, scale: 0.92, speed: 8}
+    - {file: propset:funhouse/carousel-horse.spz, angle: 90, radius: 3.9, height: 1.05, scale: 0.86, speed: 8}
+    - {file: propset:funhouse/carousel-horse.spz, angle: 180, radius: 3.9, height: 0.55, scale: 0.92, speed: 8}
+    - {file: propset:funhouse/carousel-horse.spz, angle: 270, radius: 3.9, height: 1.05, scale: 0.86, speed: 8}
+  board_image: carousel.png
+  board_image_style: stretch
+  palette: ['#2a1018', '#ffcf7a', '#e34b4b', '#4fa3a0']
+  grid: [-1, 0, 0]
+  environment: night
+  editor:
+    environment: [palette]
+  props:
+    jack-in-the-box:
+      prop: jack-in-the-box
+      pos: [14, 64, 0]
+      rot: [0, 26, 0]
+      scale: 1.2
+    gumball-machine:
+      prop: gumball-machine
+      pos: [86, 64, 0]
+      rot: [0, -26, 0]
+      scale: 1.2
+    clown-head-lamp:
+      prop: clown-head-lamp
+      pos: [18, 26, 0]
+      rot: [0, 14, 0]
+      scale: 1.15
+    elephant-popcorn-cart:
+      prop: elephant-popcorn-cart
+      pos: [82, 24, 0]
+      rot: [0, -20, 0]
+      scale: 1.2
+
+parlor:
+  label: The Fortune Parlor
+  description: Velvet, candle smoke, and a machine that tells your fortune in a voice made of brass.
+  board_type: diorama
+  board_design: splat-gallery
+  board_design_options:
+    theme: parlor
+    decor: none
+    scene: fortune-teller.spz
+    backdrop: parlor.png
+    size: 1.6
+    radius: 4.4
+    spin: 0
+    yaw: 20
+    particles: 900
+  board_image: parlor.png
+  board_image_style: stretch
+  palette: ['#1a0b12', '#e8b04b', '#b04a63', '#3a1830']
+  grid: [1, 0, 0]
+  environment: night
+  editor:
+    environment: [palette]
+  props:
+    fortune-table:
+      prop: fortune-table
+      pos: [14, 64, 0]
+      rot: [0, 24, 0]
+      scale: 1.5
+    masked-doll:
+      prop: masked-doll
+      pos: [86, 66, 0]
+      rot: [0, -24, 0]
+      scale: 1.35
+    hand-mirror:
+      prop: hand-mirror
+      pos: [20, 26, 0]
+      rot: [0, 16, 0]
+      scale: 1.4
+    clown-head-lamp:
+      prop: clown-head-lamp
+      pos: [82, 28, 0]
+      rot: [0, -16, 0]
+      scale: 1.3

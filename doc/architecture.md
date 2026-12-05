@@ -11,8 +11,8 @@ The server owns gameplay state and validates every action. The browser renders
 snapshots/events and dispatches input; it does not invent authoritative state.
 One process owns a world, with SQLite persistence and validated YAML content.
 The frontend uses vanilla ES modules and Three.js, without an app build step.
-`npm run vendor` copies Three.js and Drawflow (the World Editor's dialog graphs)
-into the ignored `client/app/vendor/`.
+`npm run vendor` copies Three.js, Drawflow (the World Editor's dialog graphs),
+and Spark (Gaussian-splat rendering) into the ignored `client/app/vendor/`.
 
 ```text
 browser (app + Three.js + same-origin activity iframes)
@@ -81,10 +81,15 @@ Prop schema and file-wide scale settings are defined by
 `activity`, content cards, `cooldown`, and `recipes` — live on the prop
 definition so every placed instance behaves identically; instances only carry
 placement, custom quick actions, and optional label/description overrides.
-Authored props may declare `render_kind` (`model`, `text`, `sign`,
+Authored props may declare `render_kind` (`model`, `splat`, `text`, `sign`,
 `whiteboard`, `door`, `arrow`, `stairs`, `wall`) to reuse the procedural
 surface renderers, and `one_per_room` to cap placement at a single instance per
-room. The built-in wall renders as a rectangular panel with selectable textures,
+room. A `splat` prop points `model` at a `.spz` or `.ply` Gaussian splat; the
+client lazily imports Spark and renders it through the same placement, scale,
+picking, fade, ghost, and dark-room lifecycle as a GLB. Splat bakes write a
+`<name>.preview.png` sidecar used for library thumbnails and Asset Bakery
+previews. The shared normalizer flips TripoSplat's Y-down frame and yaws thin
+vertical props such as doors and windows so their face points into the room. The built-in wall renders as a rectangular panel with selectable textures,
 moulding/trim finishes, and custom trim colors; its instance `scale` changes the
 wall's length only, and the room editor snaps it onto nearby room edges.
 Props declare `resizable`
@@ -116,7 +121,10 @@ palette and tiling. Pre-image vector whiteboards are only converted when the
 server is started with `--legacy-features svg-boards`.
 
 Diorama rooms (`board_type: diorama`) select their look with `board_design`
-(`tinytown`, `galaxy-vortex`, or any design declared by an enabled mod).
+(`tinytown`, `galaxy-vortex`, `splat-gallery`, or any design declared by an
+enabled mod). The core `splat-gallery` design frames a baked splat centrepiece
+on a themed stage with optional orbiting splats, procedural architecture,
+bulbs, motes, and per-room palettes.
 Optional JSON-safe `board_design_options` (for example a baked backdrop file,
 particle budget, or size multiplier) are validated by
 [worlds.py](../server/content/worlds.py) and passed to the design factory. A mod

@@ -27,7 +27,10 @@ if TYPE_CHECKING:
 PROPS_CONFIG_KEY = "CONFIG"
 DEFAULT_PROP_PRICE = 5
 FREE_PROPSET_SOURCES = frozenset({"base"})
-PROP_RENDER_KINDS = frozenset({"model", "text", "sign", "whiteboard", "wall"}) | EXIT_PROP_RENDER_KINDS
+PROP_RENDER_KINDS = frozenset({"model", "splat", "text", "sign", "whiteboard", "wall"}) | EXIT_PROP_RENDER_KINDS
+# Gaussian-splat props render from a point splat rather than a triangle mesh.
+SPLAT_MODEL_SUFFIXES = frozenset({".spz", ".ply"})
+MODEL_RENDER_KINDS = frozenset({"model", "splat"})
 # Gameplay fields owned by a prop definition. Authoring them on a room prop
 # instance is rejected so every instance of the prop behaves identically.
 MOVED_INSTANCE_PROP_FIELDS = frozenset({"activity", "behavior", "content", "cooldown", "recipes"})
@@ -514,12 +517,12 @@ def load_prop_definition(
         raise ContentError(f"Prop id '{prop_id}' is reserved for built-in procedural props.")
     render_kind = _load_prop_render_kind(raw_prop.get("render_kind"), prop_id)
     states = _load_prop_states(raw_prop.get("states"), props_file, prop_id)
-    if states and render_kind != "model":
+    if states and render_kind not in MODEL_RENDER_KINDS:
         raise ContentError(f"Prop '{prop_id}' render_kind '{render_kind}' must not declare mesh states.")
     raw_active_state = raw_prop.get("active_state", raw_prop.get("default_state"))
     active_state = _load_active_state(raw_active_state, states, prop_id)
     raw_model = str(raw_prop.get("model", "")).strip()
-    if render_kind != "model":
+    if render_kind not in MODEL_RENDER_KINDS:
         if raw_model:
             raise ContentError(f"Prop '{prop_id}' render_kind '{render_kind}' must not define a model.")
         model_name = None
@@ -539,11 +542,22 @@ def load_prop_definition(
             model_missing = not model_path.is_file()
             if model_missing:
                 LOGGER.warning(
-                    "Prop '%s' references missing model '%s'; using a placeholder.",
+                    "Prop '%s' references missing model '%s'.",
                     prop_id,
                     model_name,
                 )
                 model_path = PROP_MODEL_PLACEHOLDER_PATH
+        if render_kind == "splat":
+            splat_names = [model_name] if not states else [state.model_name for state in states.values()]
+            bad_names = [
+                name for name in splat_names
+                if Path(name).suffix.lower() not in SPLAT_MODEL_SUFFIXES
+            ]
+            if bad_names:
+                raise ContentError(
+                    f"Prop '{prop_id}' render_kind 'splat' requires .spz or .ply models; "
+                    f"got {bad_names[0]!r}."
+                )
     raw_scale = raw_prop.get("scale", 1.0)
     if isinstance(raw_scale, bool) or not isinstance(raw_scale, (int, float)) or float(raw_scale) <= 0:
         raise ContentError(f"Prop '{prop_id}' has an invalid scale {raw_scale!r}.")

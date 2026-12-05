@@ -14,14 +14,17 @@
       "port": 5101,
       "instance_id": "scammon-1",
       "label": "Scammon Academia",
-      "path": "../tinyrooms-workshop/worlds/scammon-academia"
+      "path": "../tinyrooms-workshop/worlds/scammon-academia",
+      "shared_content": "../tinyrooms-workshop"
     },
     {
       "id": "tiny-arcade",
       "enabled": true,
       "port": 5102,
       "instance_id": "arcade-1",
-      "label": "Tiny Arcade"
+      "label": "Tiny Arcade",
+      "path": "../tinyrooms-workshop/worlds/tiny-arcade",
+      "shared_content": "../tinyrooms-workshop"
     },
     {
       "id": "tinytown",
@@ -38,14 +41,17 @@
       "port": 5104,
       "instance_id": "backrooms-1",
       "label": "Tiny Backrooms",
-      "path": "../tinyrooms-workshop/worlds/tiny-backrooms"
+      "path": "../tinyrooms-workshop/worlds/tiny-backrooms",
+      "shared_content": "../tinyrooms-workshop"
     },
     {
       "id": "tiny-vault",
       "enabled": true,
       "port": 5105,
       "instance_id": "vault-1",
-      "label": "Tiny Vault"
+      "label": "Tiny Vault",
+      "path": "../tinyrooms-workshop/worlds/tiny-vault",
+      "shared_content": "../tinyrooms-workshop"
     },
     {
       "id": "bobs-burgers",
@@ -64,6 +70,22 @@
       "label": "Borgo Brainrot",
       "path": "../tinyrooms-workshop/worlds/brainrot-borgo",
       "shared_content": "../tinyrooms-workshop"
+    },
+    {
+      "id": "leviathan-grand",
+      "enabled": true,
+      "port": 5108,
+      "instance_id": "leviathan-1",
+      "label": "Leviathan Grand",
+      "path": "../tinyrooms-workshop/worlds/leviathan-grand",
+      "shared_content": "../tinyrooms-workshop"
+    },
+    {
+      "id": "funhouse",
+      "enabled": true,
+      "port": 5109,
+      "instance_id": "funhouse-1",
+      "label": "The Funhouse"
     }
   ]
 }

@@ -10,6 +10,7 @@ import {
   startBake,
 } from "./api.js";
 import { createModelPreview, renderModelThumb } from "./model-preview.js";
+import { withBase } from "../../app/js/base-path.js";
 import { escapeHtml } from "../../app/js/presentation.js";
 import {
   normalizeTaskForSave,
@@ -160,6 +161,10 @@ function thumbFor(task) {
     if (cached) return `<img class="ab-thumb" src="${cached}" alt="">`;
     return `<span class="ab-thumb ab-thumb-model" data-ab-thumb="${escapeHtml(task.label)}" aria-hidden="true">3D</span>`;
   }
+  if (kind === "splat") {
+    if (preview.preview_url) return `<img class="ab-thumb" loading="lazy" src="${escapeHtml(withBase(preview.preview_url))}" alt="">`;
+    return `<span class="ab-thumb ab-thumb-model" aria-hidden="true">GS</span>`;
+  }
   return `<span class="ab-thumb ab-thumb-model" aria-hidden="true">♪</span>`;
 }
 
@@ -179,7 +184,7 @@ function renderTasks() {
           <strong>${escapeHtml(task.label)}</strong>
           <small>${escapeHtml(task.tool || "")} · ${escapeHtml(String(task.prompt || "").slice(0, 100))}</small>
         </button>
-        <span class="ab-badge${missing}">${preview.exists ? `${preview.width || "?"}×${preview.height || "?"}` : "missing"}</span>
+        <span class="ab-badge${missing}">${preview.exists ? (preview.width ? `${preview.width}×${preview.height}` : `${Math.max(1, Math.round((preview.size || 0) / 1024))} KB`) : "missing"}</span>
       </div>`;
     }).join("") || "<p>Select a bake.json file to edit its tasks.</p>"}
     </div>
@@ -232,6 +237,13 @@ function renderPreview() {
       elements.previewMedia.innerHTML = (task._preview || {}).exists
         ? `<canvas id="ab-model-canvas" aria-label="3D preview of ${escapeHtml(task.label)}. Drag to rotate."></canvas>`
         : "<p>No baked output yet. Run a bake to generate it.</p>";
+      modelPreview?.dispose();
+      modelPreview = null;
+    } else if (kind === "splat") {
+      const previewUrl = (task._preview || {}).preview_url;
+      elements.previewMedia.innerHTML = previewUrl
+        ? `<figure class="ab-splat-preview"><img src="${escapeHtml(withBase(previewUrl))}" alt="Gaussian splat preview of ${escapeHtml(task.label)}"><figcaption>TripoSplat preview · ${escapeHtml(String(task.args?.gaussians || "default"))} gaussians</figcaption></figure>`
+        : "<p>No preview sidecar. Re-run the bake to render one, or load the .spz in the game client.</p>";
       modelPreview?.dispose();
       modelPreview = null;
     } else {
@@ -296,7 +308,7 @@ function renderEditor() {
     <h2>${escapeHtml(task.label)}</h2>
     ${errors.length ? `<p class="ab-badge is-missing">${escapeHtml(errors.join(" "))}</p>` : ""}
     <label class="ab-field"><span>tool</span>
-      <select data-ab-field="tool">${["image", "asset", "sound", "TEMPLATE"].map(tool => `<option value="${tool}"${task.tool === tool ? " selected" : ""}>${tool}</option>`).join("")}</select>
+      <select data-ab-field="tool">${["image", "asset", "splat", "sound", "TEMPLATE"].map(tool => `<option value="${tool}"${task.tool === tool ? " selected" : ""}>${tool}</option>`).join("")}</select>
     </label>
     <label class="ab-field"><span>prompt / description</span><textarea data-ab-field="prompt" rows="4">${escapeHtml(task.prompt || "")}</textarea></label>
     <label class="ab-field"><span>output</span><input type="text" data-ab-field="output" value="${escapeHtml(task.output || "")}"></label>

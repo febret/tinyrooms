@@ -17,7 +17,7 @@ export function propDetailsView(state) {
         ? { imageUrl: "", modelUrl: "", description: prop.text.content }
         : isBuiltinExit || isBuiltinWall
           ? { imageUrl: "", modelUrl: "", description: prop.description }
-          : { imageUrl: "", modelUrl: prop.modelUrl || "", scale: prop.scale, description: prop.description };
+          : { imageUrl: "", modelUrl: prop.modelUrl || "", scale: prop.scale, renderKind: prop.renderKind, description: prop.description };
   return modalShell({
     extraClass: "prop-details-view entity-details-view",
     ariaLabel: "Prop Details",
@@ -29,6 +29,7 @@ export function propDetailsView(state) {
       imageUrl: preview.imageUrl,
       modelUrl: preview.modelUrl,
       scale: preview.scale,
+      renderKind: preview.renderKind,
     }),
   });
 }

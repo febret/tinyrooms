@@ -3,3 +3,4 @@ label: Core Boards
 requires: []
 boards:
   galaxy-vortex: galaxy-vortex.js
+  splat-gallery: splat-gallery.js

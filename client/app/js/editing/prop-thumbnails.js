@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "../../vendor/three/examples/jsm/loaders/GLTFLoader.js";
 import { disposeBoardTree } from "../board/board-helpers.js";
+import { isSplatModelUrl, splatPreviewUrl } from "../board/splat-model.js";
 import { withBase } from "../base-path.js";
 
 const SIZE = 128;
@@ -46,12 +47,19 @@ export function cachedThumbnail(modelUrl, scale = 1) {
  * Render one static prop thumbnail through the shared context.
  *
  * A single WebGL context serves every library tile; per-tile renderers would
- * churn contexts on each editor re-render and evict the room board.
+ * churn contexts on each editor re-render and evict the room board. Splats skip
+ * the renderer entirely and use their baked `.preview.png` sidecar.
  */
 export function thumbnailFor(modelUrl, scale = 1) {
   const key = cacheKey(modelUrl, scale);
   if (cache.has(key)) return Promise.resolve(cache.get(key));
   if (inflight.has(key)) return inflight.get(key);
+  // Splats ship a baked preview sidecar; never hand their archive to GLTFLoader.
+  if (isSplatModelUrl(modelUrl)) {
+    const preview = withBase(splatPreviewUrl(modelUrl));
+    cache.set(key, preview);
+    return Promise.resolve(preview);
+  }
   const promise = new Promise(resolve => {
     ensureRenderer();
     loader.load(withBase(modelUrl), gltf => {
@@ -140,9 +148,23 @@ export function createThumbnailManager() {
     else apply(image);
   }
 
+  function syncSplat(image) {
+    const modelUrl = image.dataset.thumbSplat;
+    if (!modelUrl || image.dataset.thumbApplied === modelUrl) return;
+    image.dataset.thumbApplied = modelUrl;
+    // Splats ship a baked preview sidecar; the tile needs no WebGL context.
+    image.src = withBase(splatPreviewUrl(modelUrl));
+    image.addEventListener("error", () => {
+      image.removeAttribute("src");
+      image.alt = "GS";
+      image.classList.add("splat-thumb-missing");
+    }, { once: true });
+  }
+
   return {
     sync(root) {
       for (const image of root.querySelectorAll("img[data-thumb-model]")) schedule(image);
+      for (const image of root.querySelectorAll("img[data-thumb-splat]")) syncSplat(image);
     },
   };
 }

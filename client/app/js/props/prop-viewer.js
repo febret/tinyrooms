@@ -1,19 +1,57 @@
 import * as THREE from "three";
 import { GLTFLoader } from "../../vendor/three/examples/jsm/loaders/GLTFLoader.js";
 import { disposeBoardTree } from "../board/board-helpers.js";
+import { createSplatRuntime, SPLAT_RENDER_KIND } from "../board/splat-model.js";
+import { isIntegratedGpu, isSoftwareRenderer, qualityProfileForTier, resolveBoardQuality } from "../board/board-quality.js";
 import { createViewerStage } from "../viewer-stage.js";
 import { withBase } from "../base-path.js";
 
 const loader = new GLTFLoader();
 
 /** Create one small WebGL model viewer bound to a canvas. */
-function createModelViewer({ canvas, modelUrl, scale, interactive, reducedMotion }) {
+function createModelViewer({ canvas, modelUrl, scale, renderKind, splatQuality, interactive, reducedMotion }) {
   const stage = createViewerStage({ canvas, interactive });
+  const effectiveSplatQuality = isSoftwareRenderer(stage.renderer) || isIntegratedGpu(stage.renderer)
+    ? qualityProfileForTier("low").splat
+    : splatQuality;
 
   let disposed = false;
   let modelScenes = [];
+  let splatRuntime = null;
+
+  function loadSplat() {
+    splatRuntime = createSplatRuntime({
+      renderer: stage.renderer,
+      scene: stage.scene,
+      splatQuality: effectiveSplatQuality,
+      onDirty: stage.invalidate,
+    });
+    splatRuntime.createMesh(modelUrl, { raycastable: interactive }).then(mesh => {
+      if (disposed) return;
+      // Normalize the splat to one unit and ground it, then apply the authored
+      // prop scale so the inspector frames it like an equivalent GLB.
+      const bounds = splatRuntime.fit(mesh, 1);
+      const size = bounds.getSize(new THREE.Vector3());
+      const displayWidth = Math.max(size.x, size.z, 0.5) * scale;
+      const displayHeight = Math.max(size.y, 0.5) * scale;
+      const visual = new THREE.Group();
+      visual.scale.setScalar(scale);
+      visual.add(mesh);
+      stage.pivot.add(visual);
+      stage.addDisposable(visual);
+      stage.frame(displayWidth, displayHeight);
+      stage.resize();
+      stage.renderFrame(0, false);
+    }).catch(() => {
+      // Keep the empty stage; the surrounding UI still exposes the prop details.
+    });
+  }
 
   function loadModel() {
+    if (renderKind === SPLAT_RENDER_KIND) {
+      loadSplat();
+      return;
+    }
     loader.load(withBase(modelUrl), gltf => {
       if (disposed) {
         disposeBoardTree(gltf.scenes || [gltf.scene]);
@@ -50,12 +88,15 @@ function createModelViewer({ canvas, modelUrl, scale, interactive, reducedMotion
   return {
     modelUrl,
     scale,
+    renderKind,
     render(delta) {
       stage.renderFrame(delta, !interactive && !reducedMotion);
     },
     dispose() {
       if (disposed) return;
       disposed = true;
+      splatRuntime?.dispose();
+      splatRuntime = null;
       stage.dispose();
     },
   };
@@ -67,6 +108,7 @@ function createModelViewer({ canvas, modelUrl, scale, interactive, reducedMotion
  */
 export function createPropViewerManager() {
   const viewers = new Map();
+  const splatQuality = resolveBoardQuality().splat;
   let frame = null;
   let last = 0;
   let paused = false;
@@ -117,13 +159,17 @@ export function createPropViewerManager() {
     for (const canvas of canvases) {
       const modelUrl = canvas.dataset.propModel;
       const scale = Number(canvas.dataset.propScale) || 1;
+      const renderKind = canvas.dataset.propRenderKind || "model";
       const existing = viewers.get(canvas);
-      if (existing && existing.modelUrl === modelUrl && existing.scale === scale) continue;
+      if (existing && existing.modelUrl === modelUrl && existing.scale === scale
+          && existing.renderKind === renderKind) continue;
       existing?.dispose();
       viewers.set(canvas, createModelViewer({
         canvas,
         modelUrl,
         scale,
+        renderKind,
+        splatQuality,
         interactive: canvas.dataset.propInteractive === "true",
         reducedMotion: Boolean(reducedMotion),
       }));

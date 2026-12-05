@@ -1,0 +1,15 @@
+id: funhouse
+label: The Funhouse
+description: A midnight carnival of grinning machines, mirrored idols, and a carousel that remembers everyone who rides it.
+entry_room: midway
+image: rooms/funhouse.png
+palette:
+- '#ffcf7a'
+- '#e34b4b'
+- '#4fd6c8'
+- '#2a1638'
+requires_mods:
+- core-boards
+requires_propsets:
+- funhouse
+powers: {}

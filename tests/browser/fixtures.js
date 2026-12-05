@@ -79,7 +79,9 @@ export const test = base.extend({
   baseURL: async ({ runtime }, use) => use(runtime.baseURL),
   pageErrors: [async ({ context }, use) => {
     const errors = [];
-    await limitAnimationFrameRate(context);
+    // The 5fps cap keeps functional tests deterministic; frame-rate probes can
+    // opt out with TR_BROWSER_LIMIT_FPS=0.
+    if (process.env.TR_BROWSER_LIMIT_FPS !== "0") await limitAnimationFrameRate(context);
     trackBrowserErrors(context, errors);
     await use(errors);
     expect(errors, "No uncaught page/iframe exceptions or failed static assets").toEqual([]);

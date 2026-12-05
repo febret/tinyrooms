@@ -3,6 +3,7 @@ import { createTextProp, isTextProp } from "../text-props.js";
 import { createSignProp, createWhiteboardProp, isSurfaceProp, surfaceModelKey } from "../surface-props.js";
 import { createExitProp, exitPropModelKey, isExitProp, loadExitTexture, resolveExitFinish } from "../exit-props.js";
 import { createWallProp, isWallProp, loadWallTexture, resolveWallStyle, wallPropModelKey } from "../wall-props.js";
+import { isSplatProp } from "./splat-model.js";
 import { withBase } from "../base-path.js";
 
 export const FLOOR_WIDTH = 12.05;
@@ -122,23 +123,33 @@ export function fitBoardCamera(camera, controls, root, {
   resetDirection = false, width = 1000, height = width / camera.aspect, bottomInset = 0,
 } = {}) {
   root.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(root);
-  if (bounds.isEmpty()) return;
   const corners = [];
+  const addCorners = (box, matrix) => {
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          corners.push(new THREE.Vector3(x, y, z).applyMatrix4(matrix));
+        }
+      }
+    }
+  };
   root.traverseVisible(object => {
+    // Skydomes, cycloramas, and splat meshes must not zoom the camera out:
+    // splat objects expose no meaningful triangle bounds (their parent record
+    // carries `boardBounds` instead).
+    if (object.userData?.noFit || object.isSplatMesh) return;
+    // Splat props carry their measured splat bounds because they have no mesh
+    // geometry for Box3.setFromObject to measure.
+    const custom = object.userData?.boardBounds;
+    if (custom?.isBox3) addCorners(custom, object.matrixWorld);
     if (!object.isMesh || !object.geometry) return;
     object.geometry.computeBoundingBox();
     const local = object.geometry.boundingBox;
     if (!local || local.isEmpty()) return;
-    for (const x of [local.min.x, local.max.x]) {
-      for (const y of [local.min.y, local.max.y]) {
-        for (const z of [local.min.z, local.max.z]) {
-          corners.push(new THREE.Vector3(x, y, z).applyMatrix4(object.matrixWorld));
-        }
-      }
-    }
+    addCorners(local, object.matrixWorld);
   });
   if (!corners.length) return;
+  const bounds = new THREE.Box3().setFromPoints(corners);
   const direction = camera.position.clone().sub(controls.target).normalize();
   if (resetDirection) {
     const elevation = THREE.MathUtils.degToRad(camera.aspect > 1 ? 56 : 66);
@@ -216,8 +227,12 @@ export function propModelKey(prop) {
   ]);
 }
 
-/** Load either a procedural model or a GLTF into the same per-instance lifecycle. */
-export async function loadPropModel(prop, loader) {
+/** Load a procedural prop, a GLTF, or a Gaussian splat into one lifecycle. */
+export async function loadPropModel(prop, loader, splatRuntime = null) {
+  if (isSplatProp(prop)) {
+    if (!splatRuntime) throw new Error("Splat renderer is not available.");
+    return splatRuntime.load(prop);
+  }
   if (isTextProp(prop)) {
     const scene = await createTextProp(prop.text);
     return { scene, scenes: [scene], animations: [] };

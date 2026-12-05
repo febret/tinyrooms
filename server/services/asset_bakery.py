@@ -35,7 +35,7 @@ SEED_MAX = 2**31 - 1
 SEED_RE = re.compile(r'("seed"\s*:\s*)(-?\d+)')
 LOG_LIMIT = 200_000
 
-ALLOWED_TOOLS = frozenset({"image", "asset", "sound", "TEMPLATE"})
+ALLOWED_TOOLS = frozenset({"image", "asset", "splat", "sound", "TEMPLATE"})
 SIMPLIFY_STRATEGIES = frozenset({"auto", "decimate", "retopo"})
 EXCLUDED_PARTS = frozenset(
     {".local", "attic", "releases", "node_modules", ".venv", "__pycache__", ".git"}
@@ -43,6 +43,7 @@ EXCLUDED_PARTS = frozenset(
 SEARCH_ROOTS = ("data", "worlds", "client", "mods")
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp"})
 MODEL_SUFFIXES = frozenset({".glb", ".gltf"})
+SPLAT_SUFFIXES = frozenset({".spz", ".ply"})
 AUDIO_SUFFIXES = frozenset({".wav", ".mp3", ".ogg"})
 
 
@@ -209,6 +210,42 @@ def validate_task(entry: Any, *, index: int) -> dict[str, Any]:
             raise AssetBakeryValidationError(f"task '{label}' args.duration must be a number.")
         if not 0 < float(duration) <= 600:
             raise AssetBakeryValidationError(f"task '{label}' args.duration must be in (0, 600].")
+    if "gaussians" in cleaned_args and cleaned_args["gaussians"] is not None:
+        _require_int(
+            cleaned_args["gaussians"], f"task '{label}' args.gaussians",
+            minimum=32768, maximum=1048576,
+        )
+    if "format" in cleaned_args and cleaned_args["format"] is not None:
+        if cleaned_args["format"] not in {"spz", "ply"}:
+            raise AssetBakeryValidationError(f"task '{label}' args.format must be 'spz' or 'ply'.")
+    if "preview_size" in cleaned_args and cleaned_args["preview_size"] is not None:
+        if cleaned_args["preview_size"] not in {512, 1024}:
+            raise AssetBakeryValidationError(
+                f"task '{label}' args.preview_size must be 512 or 1024."
+            )
+    if "concept_size" in cleaned_args and cleaned_args["concept_size"] is not None:
+        _require_int(
+            cleaned_args["concept_size"], f"task '{label}' args.concept_size",
+            minimum=256, maximum=4096,
+        )
+    if "concept_steps" in cleaned_args and cleaned_args["concept_steps"] is not None:
+        _require_int(
+            cleaned_args["concept_steps"], f"task '{label}' args.concept_steps",
+            minimum=1, maximum=30,
+        )
+    if "cfg" in cleaned_args and cleaned_args["cfg"] is not None:
+        cfg = cleaned_args["cfg"]
+        if isinstance(cfg, bool) or not isinstance(cfg, (int, float)):
+            raise AssetBakeryValidationError(f"task '{label}' args.cfg must be a number.")
+        if not 0 < float(cfg) <= 30:
+            raise AssetBakeryValidationError(f"task '{label}' args.cfg must be in (0, 30].")
+    if "background" in cleaned_args and cleaned_args["background"] is not None and not isinstance(
+        cleaned_args["background"], str
+    ):
+        raise AssetBakeryValidationError(f"task '{label}' args.background must be a string.")
+    for key in ("no_remove_background", "no_style"):
+        if key in cleaned_args and not isinstance(cleaned_args[key], bool):
+            raise AssetBakeryValidationError(f"task '{label}' args.{key} must be a boolean.")
     for key in ("negative", "template"):
         if key in cleaned_args and cleaned_args[key] is not None and not isinstance(
             cleaned_args[key], str
@@ -323,8 +360,19 @@ def task_preview(config: AppConfig, task: dict[str, Any]) -> dict[str, Any]:
     local = resolve_output_local(config, output)
     url = preview_url_for(config, output)
     suffix = Path(output).suffix.lower() if output else ""
-    kind = "model" if suffix in MODEL_SUFFIXES else "audio" if suffix in AUDIO_SUFFIXES else "image"
+    kind = (
+        "model" if suffix in MODEL_SUFFIXES
+        else "splat" if suffix in SPLAT_SUFFIXES
+        else "audio" if suffix in AUDIO_SUFFIXES
+        else "image"
+    )
     info: dict[str, Any] = {"url": url, "kind": kind, "suffix": suffix, "exists": False}
+    if kind == "splat" and local is not None:
+        preview = local.with_name(local.stem + ".preview.png")
+        if preview.is_file():
+            preview_output = str(Path(output).with_name(Path(output).stem + ".preview.png"))
+            info["preview_url"] = preview_url_for(config, preview_output)
+            info["preview_exists"] = True
     if local is not None and local.is_file():
         stat = local.stat()
         info.update(

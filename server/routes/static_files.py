@@ -20,6 +20,18 @@ if TYPE_CHECKING:
     from server.app import RuntimeState
 
 
+# `mimetypes` has no entry for splat formats. SPZ is a gzip-compressed binary
+# container, so it must be served as opaque bytes rather than guessed as text.
+_ASSET_MEDIA_TYPES = {
+    ".spz": "application/octet-stream",
+    ".ply": "application/octet-stream",
+}
+
+
+def _asset_media_type(path: Path) -> str | None:
+    return _ASSET_MEDIA_TYPES.get(path.suffix.lower())
+
+
 def _safe_path(root: Path, requested_path: str) -> Path:
     try:
         return ensure_contained(root / requested_path, root, "asset")
@@ -243,7 +255,7 @@ def register_static_routes(app: FastAPI) -> None:
         for root in _propset_roots(runtime):
             candidate = _safe_path(root, f"{propset}/{filename}")
             if candidate.is_file():
-                return FileResponse(candidate)
+                return FileResponse(candidate, media_type=_asset_media_type(candidate))
         raise HTTPException(status_code=404, detail="Propset asset not found.")
 
     @app.get("/assets/mods/{mod_id}/props/{filename}")
@@ -254,7 +266,7 @@ def register_static_routes(app: FastAPI) -> None:
                 continue
             candidate = _safe_path(mod.props_path, filename)
             if candidate.is_file():
-                return FileResponse(candidate)
+                return FileResponse(candidate, media_type=_asset_media_type(candidate))
         raise HTTPException(status_code=404, detail="Mod prop asset not found.")
 
     @app.get("/assets/mods/{mod_id}/boards/{requested_path:path}")
@@ -283,5 +295,5 @@ def register_static_routes(app: FastAPI) -> None:
             raise HTTPException(status_code=404, detail="World asset not found.")
         candidate = _safe_path(runtime.world.root_path, f"{bucket}/{filename}")
         if candidate.is_file():
-            return FileResponse(candidate)
+            return FileResponse(candidate, media_type=_asset_media_type(candidate))
         raise HTTPException(status_code=404, detail="World asset not found.")

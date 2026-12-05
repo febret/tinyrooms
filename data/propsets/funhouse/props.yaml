@@ -1,0 +1,132 @@
+CONFIG:
+  scale_adjust: 1.0
+
+ticket-dispenser:
+  label: Brass Ticket Dispenser
+  description: A dome of smoked glass, a punched clock face, and a brass slot that still smells of old paper.
+  model: ticket-dispenser.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.5
+  editor_scale_min: 0.4
+  editor_scale_max: 2.4
+  tags: [carnival, brass, ticket, oddity]
+
+clown-head-lamp:
+  label: Grinning Clown Lamp
+  description: The bulb is warm. The smile is not.
+  model: clown-head-lamp.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.2
+  editor_scale_min: 0.4
+  editor_scale_max: 2.2
+  tags: [carnival, clown, lighting, lamp, oddity]
+
+elephant-popcorn-cart:
+  label: Elephant Popcorn Cart
+  description: A painted elephant on brass wheels. The popcorn inside is always fresh, and always a little warm.
+  model: elephant-popcorn-cart.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.7
+  editor_scale_min: 0.4
+  editor_scale_max: 2.0
+  tags: [carnival, food, cart, elephant]
+
+carousel-horse:
+  label: Carousel Horse
+  description: Teal saddle, crimson ribbons, gold pole. It has been running for a hundred years.
+  model: carousel-horse.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.8
+  editor_scale_min: 0.4
+  editor_scale_max: 2.0
+  tags: [carnival, carousel, horse, ride]
+
+jack-in-the-box:
+  label: Jack-in-the-Box
+  description: The crank turns itself when nobody is looking. Jack is very pleased to see you.
+  model: jack-in-the-box.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.3
+  editor_scale_min: 0.4
+  editor_scale_max: 2.2
+  tags: [carnival, toy, clown, oddity]
+
+hand-mirror:
+  label: Filigree Hand Mirror
+  description: Silver vines twist around a dark glass. Your reflection arrives a half-second late.
+  model: hand-mirror.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.0
+  editor_scale_min: 0.4
+  editor_scale_max: 2.6
+  tags: [carnival, mirror, silver, prize]
+
+fortune-table:
+  label: Fortune Table
+  description: Velvet, candle wax, and a crystal ball that shows tomorrow's weather and yesterday's mistakes.
+  model: fortune-table.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.55
+  editor_scale_min: 0.4
+  editor_scale_max: 2.2
+  tags: [carnival, fortune, table, mystical]
+
+gumball-machine:
+  label: Gumball Machine
+  description: A glass globe of impossible colours. The brass mechanism takes one coin and gives back a memory.
+  model: gumball-machine.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.45
+  editor_scale_min: 0.4
+  editor_scale_max: 2.2
+  tags: [carnival, candy, glass, prize]
+
+masked-doll:
+  label: Masked Doll
+  description: A porcelain face behind gold filigree and black lace. The mask is smiling slightly wider than it should.
+  model: masked-doll.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.1
+  editor_scale_min: 0.4
+  editor_scale_max: 2.4
+  tags: [carnival, doll, mask, oddity]
+
+ring-toss-bottles:
+  label: Ring Toss
+  description: Six chipped bottles, three rope rings, and a crate that has seen every losing throw.
+  model: ring-toss-bottles.spz
+  render_kind: splat
+  decorative: true
+  locked: false
+  resizable: true
+  scale: 1.4
+  editor_scale_min: 0.4
+  editor_scale_max: 2.2
+  tags: [carnival, game, bottles, crate]

@@ -26,16 +26,20 @@ def prop_model_url(
 ) -> str | None:
     """Return the served URL for a prop model from a world, propset, or mod."""
 
-    if getattr(definition, "render_kind", "model") != "model":
+    render_kind = getattr(definition, "render_kind", "model")
+    if render_kind not in {"model", "splat"}:
         return None
+    # The GLB placeholder cannot stand in for a splat: the splat loader would
+    # try to decode it. Omit the URL so the client reports a missing model.
+    missing_url = None if render_kind == "splat" else PROP_MODEL_PLACEHOLDER_URL
     state_definition = _prop_model_state(definition, state)
     if state_definition is not None:
         if getattr(state_definition, "model_missing", False):
-            return PROP_MODEL_PLACEHOLDER_URL
+            return missing_url
         model_name: str | None = state_definition.model_name
     else:
         if getattr(definition, "model_missing", False):
-            return PROP_MODEL_PLACEHOLDER_URL
+            return missing_url
         model_name = definition.model_name
     if definition.source_kind == "mod":
         return f"/assets/mods/{definition.source}/props/{model_name}"

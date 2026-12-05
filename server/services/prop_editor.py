@@ -44,7 +44,7 @@ from server.security import utc_now
 from server.services.audit import AuditService
 
 
-MODEL_SUFFIXES = frozenset({".glb", ".gltf", ".obj", ".fbx"})
+MODEL_SUFFIXES = frozenset({".glb", ".gltf", ".obj", ".fbx", ".spz", ".ply"})
 SOURCE_KINDS = frozenset({"world", "mod", "propset"})
 _EFFECT_ID = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 BACKUP_ROOT = "prop-editor"

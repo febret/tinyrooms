@@ -10,6 +10,7 @@ TARGET = ROOT / "client" / "app" / "vendor"
 THREE = NODE_MODULES / "three"
 DRAWFLOW = NODE_MODULES / "drawflow"
 UQR = NODE_MODULES / "uqr"
+SPARK = NODE_MODULES / "@sparkjsdev" / "spark"
 
 FILES = {
     THREE / "build" / "three.module.js": TARGET / "three" / "three.module.js",
@@ -20,6 +21,10 @@ FILES = {
     THREE / "examples" / "jsm" / "geometries" / "TextGeometry.js": TARGET / "three" / "examples" / "jsm" / "geometries" / "TextGeometry.js",
     THREE / "examples" / "fonts" / "LICENSE": TARGET / "three" / "examples" / "fonts" / "LICENSE",
     THREE / "examples" / "jsm" / "utils" / "BufferGeometryUtils.js": TARGET / "three" / "examples" / "jsm" / "utils" / "BufferGeometryUtils.js",
+    # Spark's splat renderer imports FullScreenQuad from the postprocessing Pass.
+    THREE / "examples" / "jsm" / "postprocessing" / "Pass.js": TARGET / "three" / "examples" / "jsm" / "postprocessing" / "Pass.js",
+    SPARK / "dist" / "spark.module.min.js": TARGET / "spark" / "spark.module.min.js",
+    SPARK / "LICENSE": TARGET / "spark" / "LICENSE",
     DRAWFLOW / "dist" / "drawflow.min.js": TARGET / "drawflow" / "drawflow.min.js",
     DRAWFLOW / "dist" / "drawflow.min.css": TARGET / "drawflow" / "drawflow.min.css",
     DRAWFLOW / "LICENSE": TARGET / "drawflow" / "LICENSE",
@@ -33,7 +38,7 @@ for font in ("helvetiker_regular", "optimer_regular", "gentilis_regular"):
 
 
 def main() -> None:
-    for package in (THREE, DRAWFLOW, UQR):
+    for package in (THREE, DRAWFLOW, UQR, SPARK):
         if not package.exists():
             raise SystemExit(
                 f"Missing node_modules\\{package.name}. Run `npm install` before vendoring browser dependencies."

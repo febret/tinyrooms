@@ -17,7 +17,11 @@ from server.content.exit_props import (
     validate_exit_finish,
 )
 from server.content.lighting import LIGHTING_ENVIRONMENTS
-from server.content.prop_definitions import PROP_RENDER_KINDS
+from server.content.prop_definitions import (
+    MODEL_RENDER_KINDS,
+    PROP_RENDER_KINDS,
+    SPLAT_MODEL_SUFFIXES,
+)
 from server.content.room_grid import parse_room_grid
 from server.content.surface_props import validate_sign_style
 from server.content.text_props import validate_text
@@ -452,9 +456,19 @@ def validate_structure(draft: dict[str, Any], references: DraftReferences) -> li
                 render_kind = prop.get("render_kind", "model")
                 if render_kind not in PROP_RENDER_KINDS:
                     _issue(issues, f"{prop_path}.render_kind", f"Unknown render_kind '{render_kind}'.")
-                elif render_kind == "model":
-                    if not isinstance(prop.get("model"), str) or not prop.get("model"):
+                elif render_kind in MODEL_RENDER_KINDS:
+                    model = prop.get("model")
+                    if not isinstance(model, str) or not model:
                         _issue(issues, f"{prop_path}.model", "Prop model is required.")
+                    elif (
+                        render_kind == "splat"
+                        and Path(model).suffix.lower() not in SPLAT_MODEL_SUFFIXES
+                    ):
+                        _issue(
+                            issues,
+                            f"{prop_path}.model",
+                            "Splat props require a .spz or .ply model.",
+                        )
                 elif isinstance(prop.get("model"), str) and prop.get("model"):
                     _issue(issues, f"{prop_path}.model", f"render_kind '{render_kind}' must not define a model.")
                 for field_name in ("behavior", "activity"):

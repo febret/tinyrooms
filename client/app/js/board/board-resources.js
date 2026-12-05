@@ -269,10 +269,26 @@ function applyMaterialOverride(record) {
     for (const [node, original] of record.materials) node.material = original;
     record.materials = null;
   }
+  if (record.splats) {
+    for (const [node, opacity, recolor] of record.splats) {
+      node.opacity = opacity;
+      node.recolor.copy(recolor);
+    }
+    record.splats = null;
+  }
   record.override = override;
   if (override && record.model) {
     record.materials = [];
     record.model.traverse(node => {
+      if (node.isSplatMesh) {
+        // Splats have no material to swap: fold the same look into their
+        // per-mesh opacity and color multiplier instead.
+        if (!record.splats) record.splats = [];
+        record.splats.push([node, node.opacity, node.recolor.clone()]);
+        node.opacity = record.darkened ? 0.5 : 0.3;
+        node.recolor.set(record.darkened ? "#1b2230" : "#a9c7da");
+        return;
+      }
       if (node.isMesh && node.material) {
         record.materials.push([node, node.material]);
         node.material = override;

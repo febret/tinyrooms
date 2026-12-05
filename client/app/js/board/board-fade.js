@@ -16,6 +16,7 @@ function materialsOf(material) {
 export function collectFadeMaterials(root) {
   const materials = new Map();
   const assignments = [];
+  const splats = [];
   const clones = new Map();
 
   const track = (material, cloned) => {
@@ -30,6 +31,10 @@ export function collectFadeMaterials(root) {
   };
 
   root.traverse(object => {
+    if (object.isSplatMesh) {
+      splats.push({ node: object, opacity: object.opacity });
+      return;
+    }
     const originals = materialsOf(object.material);
     if (!originals.length) return;
     const next = originals.map(material => {
@@ -50,7 +55,7 @@ export function collectFadeMaterials(root) {
     object.material = Array.isArray(object.material) ? next : next[0];
   });
 
-  return { materials: [...materials.values()], assignments };
+  return { materials: [...materials.values()], assignments, splats };
 }
 
 /** Apply a 0..1 opacity multiplier and temporary depth-write suppression. */
@@ -65,6 +70,9 @@ export function applyFade(fade, alpha) {
     material.opacity = entry.opacity * value;
     material.depthWrite = fading ? false : entry.depthWrite;
   }
+  for (const entry of fade.splats || []) {
+    entry.node.opacity = entry.opacity * value;
+  }
 }
 
 /** Restore original materials and dispose any per-fade shared clones. */
@@ -77,4 +85,6 @@ export function restoreFade(fade) {
     if (entry.cloned) entry.material.dispose();
   }
   fade.materials.length = 0;
+  for (const entry of fade.splats || []) entry.node.opacity = entry.opacity;
+  if (fade.splats) fade.splats.length = 0;
 }

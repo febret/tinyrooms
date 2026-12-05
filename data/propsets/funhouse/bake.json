@@ -1,0 +1,235 @@
+{
+  "splat_styles": {
+    "funhouse": "hand-painted carnival prop, slightly weathered enamel and brass, rich saturated color, studio product shot"
+  },
+  "tasks": [
+    {
+      "label": "ticket-dispenser",
+      "tool": "splat",
+      "prompt": "an ornate brass carnival ticket dispenser with a glass dome, clock face, red velvet base, funhouse prop",
+      "output": "data/propsets/funhouse/ticket-dispenser.spz",
+      "args": {
+        "seed": 4201,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted carnival prop, brass and red velvet, warm enamel, studio product shot"
+      }
+    },
+    {
+      "label": "clown-head-lamp",
+      "tool": "splat",
+      "prompt": "a grinning porcelain clown head table lamp, chipped cream and crimson paint, amber bulb glowing inside the open mouth, brass collar",
+      "output": "data/propsets/funhouse/clown-head-lamp.spz",
+      "args": {
+        "seed": 4202,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted carnival prop, chipped enamel, warm amber glow, studio product shot"
+      }
+    },
+    {
+      "label": "elephant-popcorn-cart",
+      "tool": "splat",
+      "prompt": "a vintage circus popcorn cart shaped like a painted elephant, red and gold trim, glass popcorn chamber, small wheels",
+      "output": "data/propsets/funhouse/elephant-popcorn-cart.spz",
+      "args": {
+        "seed": 4203,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted carnival prop, weathered red and gold enamel, studio product shot"
+      }
+    },
+    {
+      "label": "carousel-horse",
+      "tool": "splat",
+      "prompt": "a hand-painted wooden carousel horse in a galloping pose, teal and crimson saddle, gold pole, flowing mane",
+      "output": "data/propsets/funhouse/carousel-horse.spz",
+      "args": {
+        "seed": 4204,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted carousel woodwork, gold leaf, glossy enamel, studio product shot"
+      }
+    },
+    {
+      "label": "jack-in-the-box",
+      "tool": "splat",
+      "prompt": "a creepy jack-in-the-box clown springing from a painted tin box, ruffled collar, striped sleeves, brass crank",
+      "output": "data/propsets/funhouse/jack-in-the-box.spz",
+      "args": {
+        "seed": 4205,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted carnival toy, lithographed tin, slightly sinister, studio product shot"
+      }
+    },
+    {
+      "label": "hand-mirror",
+      "tool": "splat",
+      "prompt": "an ornate silver hand mirror with a filigree handle and dark reflective glass, carnival prize",
+      "output": "data/propsets/funhouse/hand-mirror.spz",
+      "args": {
+        "seed": 4206,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "antique silver filigree, dark mirror glass, studio product shot"
+      }
+    },
+    {
+      "label": "fortune-table",
+      "tool": "splat",
+      "prompt": "a round mahogany fortune teller table on carved legs, burgundy velvet tablecloth, a glowing crystal ball on a brass stand, scattered tarot cards and three candles",
+      "output": "data/propsets/funhouse/fortune-table.spz",
+      "args": {
+        "seed": 4217,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "mystical carnival parlor prop, velvet and brass, soft candle glow, studio product shot"
+      }
+    },
+    {
+      "label": "gumball-machine",
+      "tool": "splat",
+      "prompt": "a glowing glass gumball machine with brass fittings and multicolored gumballs, carnival prize",
+      "output": "data/propsets/funhouse/gumball-machine.spz",
+      "args": {
+        "seed": 4208,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "glossy carnival prize, brass and glass, candy colors, studio product shot"
+      }
+    },
+    {
+      "label": "masked-doll",
+      "tool": "splat",
+      "prompt": "an ornate white venetian masquerade half-mask with gold filigree covering the face of a porcelain doll, black lace dress, dark ribbons",
+      "output": "data/propsets/funhouse/masked-doll.spz",
+      "args": {
+        "seed": 4218,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "antique porcelain doll, cracked mask, faded lace, studio product shot"
+      }
+    },
+    {
+      "label": "ring-toss-bottles",
+      "tool": "splat",
+      "prompt": "a carnival ring toss game with six painted glass bottles on a wooden crate and coiled rope rings",
+      "output": "data/propsets/funhouse/ring-toss-bottles.spz",
+      "args": {
+        "seed": 4210,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted carnival game, chipped bottles, rope and crate, studio product shot"
+      }
+    },
+    {
+      "label": "midway-gate",
+      "tool": "splat",
+      "prompt": "a tall funhouse entrance arch shaped like a giant grinning clown mouth, red and cream striped columns, glowing yellow eyes above the mouth, open dark doorway inside the mouth, weathered carnival wood",
+      "output": "worlds/funhouse/rooms/midway-gate.spz",
+      "args": {
+        "seed": 4219,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "hand-painted funhouse facade, weathered carnival wood, glowing eyes, dramatic studio lighting"
+      }
+    },
+    {
+      "label": "mirror-idol",
+      "tool": "splat",
+      "prompt": "a mirrored faceted idol bust covered in shattered mirror shards, kaleidoscope reflections, silver and cyan",
+      "output": "worlds/funhouse/rooms/mirror-idol.spz",
+      "args": {
+        "seed": 4212,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "mirror mosaic sculpture, cyan and silver reflections, studio product shot"
+      }
+    },
+    {
+      "label": "carousel-heart",
+      "tool": "splat",
+      "prompt": "an ornate gilded carousel centerpiece with painted horses and glowing lanterns, crimson and gold",
+      "output": "worlds/funhouse/rooms/carousel-heart.spz",
+      "args": {
+        "seed": 4213,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "ornate carousel woodwork, gold leaf and crimson enamel, warm lantern glow, studio product shot"
+      }
+    },
+    {
+      "label": "fortune-teller",
+      "tool": "splat",
+      "prompt": "a draped fortune teller automaton behind a crystal ball, burgundy velvet curtains, brass hands, mysterious",
+      "output": "worlds/funhouse/rooms/fortune-teller.spz",
+      "args": {
+        "seed": 4214,
+        "gaussians": 262144,
+        "format": "spz",
+        "style": "mystical carnival automaton, velvet and brass, candlelit, studio product shot"
+      }
+    },
+    {
+      "label": "midway-art",
+      "tool": "image",
+      "prompt": "wide carnival midway at dusk, striped tents, strings of glowing bulbs, a grinning funhouse entrance, painterly game art, rich color, no text",
+      "output": "worlds/funhouse/rooms/midway.png",
+      "args": {
+        "width": 1024,
+        "height": 1024,
+        "seed": 5201,
+        "steps": 32
+      }
+    },
+    {
+      "label": "mirror-hall-art",
+      "tool": "image",
+      "prompt": "kaleidoscopic hall of mirrors, cyan and violet neon reflections, black and white checkered floor, painterly game art, no text",
+      "output": "worlds/funhouse/rooms/mirror-hall.png",
+      "args": {
+        "width": 1024,
+        "height": 1024,
+        "seed": 5202,
+        "steps": 32
+      }
+    },
+    {
+      "label": "carousel-art",
+      "tool": "image",
+      "prompt": "ornate carnival carousel at night, crimson and gold canopy, glowing bulbs, painted horses, painterly game art, no text",
+      "output": "worlds/funhouse/rooms/carousel.png",
+      "args": {
+        "width": 1024,
+        "height": 1024,
+        "seed": 5203,
+        "steps": 32
+      }
+    },
+    {
+      "label": "parlor-art",
+      "tool": "image",
+      "prompt": "velvet fortune teller parlor, crystal ball, candles, burgundy drapes, brass details, painterly game art, no text",
+      "output": "worlds/funhouse/rooms/parlor.png",
+      "args": {
+        "width": 1024,
+        "height": 1024,
+        "seed": 5204,
+        "steps": 32
+      }
+    },
+    {
+      "label": "funhouse-art",
+      "tool": "image",
+      "prompt": "a whimsical carnival funhouse at dusk, grinning clown facade, striped tents, glowing bulbs, painterly game art, rich color, no text",
+      "output": "worlds/funhouse/rooms/funhouse.png",
+      "args": {
+        "width": 1024,
+        "height": 1024,
+        "seed": 5205,
+        "steps": 32
+      }
+    }
+  ]
+}

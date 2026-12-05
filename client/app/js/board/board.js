@@ -50,7 +50,7 @@ import { createBoardCards } from "./board-cards.js";
 import { createBoardScheduler } from "./board-scheduler.js";
 import { createBoardRecovery } from "./board-recovery.js";
 import { snapCameraAzimuth, snapOrbitAngle } from "./board-orbit.js";
-import { resolveBoardQuality } from "./board-quality.js";
+import { isIntegratedGpu, isSoftwareRenderer, qualityProfileForTier, resolveBoardQuality } from "./board-quality.js";
 import { playPropAnimation } from "./board-animations.js";
 import {
   DIORAMA_BOARD_TYPE,
@@ -58,6 +58,7 @@ import {
   resolveBoardDesign,
 } from "./board-designs/registry.js";
 import { applyFade, collectFadeMaterials, restoreFade } from "./board-fade.js";
+import { createSplatRuntime, isSplatProp } from "./splat-model.js";
 import { ROOM_TRANSITION_MS, transitionFrame, usesFade } from "./board-transitions.js";
 const TOP = 0.045;
 const PROP_FADE_MS = 0.28;
@@ -96,7 +97,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
   overlay.setAttribute("role", "status");
   overlay.setAttribute("aria-live", "polite");
   canvas.dataset.boardReady = "false";
-  const quality = resolveBoardQuality();
+  let quality = resolveBoardQuality();
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
@@ -104,6 +105,11 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
     overlay.textContent = "3D rendering is unavailable. Room cards and room exits remain available.";
     overlay.dataset.status = "error";
     return { async render() {}, setActivityMaximized() {}, dispose() {} };
+  }
+  // Browser safe mode and CI can expose a software rasteriser; low-power
+  // integrated GPUs also miss the 30fps budget at the desktop splat profile.
+  if (isSoftwareRenderer(renderer) || isIntegratedGpu(renderer)) {
+    quality = qualityProfileForTier("low", quality.coarse);
   }
   renderer.setClearColor("#417f7c", 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
@@ -142,6 +148,13 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
     scene.add(point);
     propLights.push(point);
   }
+
+  const splatRuntime = createSplatRuntime({
+    renderer,
+    scene,
+    splatQuality: quality.splat,
+    onDirty: () => invalidate(),
+  });
 
   function syncPropLights(entries) {
     if (!current || current.diorama) {
@@ -382,6 +395,15 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       if (object.userData.kind !== "prop") {
         selectionRing.position.set(object.position.x, object.position.y + 0.06, object.position.z);
         selectionRing.scale.setScalar(object.userData.kind === "house" ? 0.62 : 1);
+        selectionRing.visible = true;
+      } else if (current?.props.get(object.userData.id)?.splat) {
+        // Splats have no mesh hull to outline, so use the floor ring instead.
+        const bounds = current.props.get(object.userData.id).bounds;
+        const footprint = bounds
+          ? Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z) * 0.5
+          : 0.4;
+        selectionRing.position.set(object.position.x, object.position.y + 0.06, object.position.z);
+        selectionRing.scale.setScalar(Math.min(1.8, Math.max(0.55, footprint / 0.65)));
         selectionRing.visible = true;
       }
       break;
@@ -654,7 +676,10 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
     outlines.remove(record);
     setGhosted(record, false);
     setDarkened(record, false);
+    const releaseSplat = record.splatDispose;
+    record.splatDispose = null;
     disposeBoardTree([record.group, ...(record.scenes || [])], { textures: record.ownsTextures === true });
+    releaseSplat?.();
   }
 
   function removePlaceholder(record) {
@@ -746,9 +771,9 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
     const record = {
       id: prop.id, group, prop, modelKey: propModelKey(prop), positionKey: positionKey(prop.position),
       model: null, clips: [], animation: prop.animation || "", animationActive: false, mixers: [], animTimers: [], scenes: [],
-      target: group.position.clone(), ghosted: false, darkened: false, override: null, materials: null,
+      target: group.position.clone(), ghosted: false, darkened: false, override: null, materials: null, splats: null,
       ownsTextures: isTextProp(prop) || isSurfaceProp(prop), effectController: null, effectKey: "",
-      placeholder: null, fade: null,
+      placeholder: null, fade: null, splatDispose: null,
     };
     entry.props.set(prop.id, record);
     const placeholder = unavailableMarker(group);
@@ -758,7 +783,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       return;
     }
     entry.pending += 1;
-    loadPropModel(prop, loader).then(gltf => {
+    loadPropModel(prop, loader, splatRuntime).then(gltf => {
       if (!isCurrent(entry) || entry.props.get(prop.id) !== record) {
         entry.pending -= 1;
         disposeBoardTree(gltf.scenes || [gltf.scene]);
@@ -773,8 +798,11 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
         node.castShadow = prop.castShadow !== false;
         node.receiveShadow = true;
       });
-      const bounds = new THREE.Box3().setFromObject(model);
+      // Splat props already report normalized bounds; mesh models are measured
+      // from their geometry. Both paths ground the base at y = 0.
+      const bounds = gltf.bounds || new THREE.Box3().setFromObject(model);
       if (bounds.isEmpty() || ![...bounds.min.toArray(), ...bounds.max.toArray()].every(Number.isFinite)) {
+        gltf.dispose?.();
         disposeBoardTree(gltf.scenes || [model]);
         entry.pending -= 1;
         fail(entry, `${prop.label} model has no usable geometry`);
@@ -782,7 +810,9 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       }
       // The server sends the combined definition + instance scale, applied by `group`;
       // here we only ground the model so its base rests on the floor.
-      if (!isTextProp(prop) && !isSurfaceProp(prop) && !isExitProp(prop) && !isWallProp(prop)) shareModelTextures(model, prop.modelUrl);
+      if (!isTextProp(prop) && !isSurfaceProp(prop) && !isExitProp(prop) && !isWallProp(prop) && !isSplatProp(prop)) {
+        shareModelTextures(model, prop.modelUrl);
+      }
       const visual = new THREE.Group();
       visual.position.y = -bounds.min.y;
       visual.add(model);
@@ -790,6 +820,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       record.model = model;
       record.visual = visual;
       record.bounds = bounds;
+      record.splatDispose = gltf.dispose || null;
       if (isWallProp(record.prop)) applyWallLength(group, record.prop.scale);
       record.clips = gltf.animations || [];
       record.scenes = gltf.scenes || [model];
@@ -966,9 +997,14 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
         board,
         environment,
         options: board.designOptions || {},
+        splatRuntime,
+        camera,
         requestShadow() {
           shadowInvalidations += 1;
           renderer.shadowMap.needsUpdate = true;
+        },
+        requestFit() {
+          scheduleFit();
         },
         setExposure(value) {
           renderer.toneMappingExposure = value;
@@ -1580,6 +1616,9 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
         props: current ? current.props.size : 0,
         cards: current ? current.cards.size : 0,
         sprites: current ? current.sprites.size : 0,
+        splats: splatRuntime.splatCount,
+        splatGaussians: splatRuntime.activeSplats,
+        splatQuality: quality.tier,
         pickables: current ? current.pickables.length : 0,
         propsMoving: current ? [...current.props.values()].filter(record => record.target && !record.group.position.equals(record.target)).length : 0,
         propsAnimated: current ? [...current.props.values()].filter(record => record.fade || record.animationActive).length : 0,
@@ -1726,6 +1765,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       // GHOST_MATERIAL is a page-lifetime shared resource, so it is not disposed with one board.
       disposeBoardTree(selectionRing);
       disposeBoardTree(dropHint);
+      splatRuntime.dispose();
       lights.sunlight.shadow.dispose();
       renderer.dispose();
     },

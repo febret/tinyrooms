@@ -66,7 +66,7 @@ function imageElement(asset) {
   return image;
 }
 
-/** Build the still <img> for a 3D prop, rendered through the shared offscreen context. */
+/** Build the still <img> for a 3D prop: splats use their baked preview, meshes render offscreen. */
 function propElement(asset) {
   const url = withBase(asset.model_url || "");
   if (!isSameOrigin(url)) {

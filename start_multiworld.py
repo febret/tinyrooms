@@ -405,27 +405,51 @@ def shared_content_directory(spec: WorldSpec, root: Path = REPO_ROOT) -> Path | 
     return _resolve_against_root(spec.shared_content, root)
 
 
-def validate_world_directories(config: MultiworldConfig, root: Path = REPO_ROOT) -> None:
-    """Fail before spawning when a configured world definition is missing."""
+def validate_world_directories(config: MultiworldConfig, root: Path = REPO_ROOT) -> MultiworldConfig:
+    """Drop worlds with missing definitions so one bad world skips, not the fleet.
 
-    missing = [
-        spec.world_id
-        for spec in config.worlds
-        if not (world_directory(spec, root) / "world.yaml").is_file()
-    ]
-    missing_shared = sorted(
-        {
-            str(shared_content_directory(spec, root))
-            for spec in config.worlds
-            if spec.shared_content is not None
-            and not shared_content_directory(spec, root).is_dir()
-        }
+    Returns a config containing only worlds whose ``world.yaml`` (and shared
+    content root, when configured) exists. A single bad world logs a warning
+    and the remaining worlds still boot; only when nothing valid remains is a
+    :class:`MultiworldConfigError` raised.
+    """
+
+    valid: list[WorldSpec] = []
+    skipped: list[str] = []
+    for spec in config.worlds:
+        if not (world_directory(spec, root) / "world.yaml").is_file():
+            skipped.append(spec.world_id)
+            continue
+        if spec.shared_content is not None and not shared_content_directory(
+            spec, root
+        ).is_dir():
+            skipped.append(spec.world_id)
+            continue
+        valid.append(spec)
+    if skipped:
+        print(
+            f"Warning: skipping worlds with missing definitions: {', '.join(sorted(skipped))}.",
+            file=sys.stderr,
+        )
+    if not valid:
+        raise MultiworldConfigError(
+            "No worlds with valid definitions remain after skipping missing entries."
+        )
+    if len(valid) == len(config.worlds):
+        return config
+    default_instance_id = config.default_instance_id
+    if default_instance_id not in {spec.instance_id for spec in valid}:
+        default_instance_id = valid[0].instance_id
+        print(
+            f"Warning: default instance '{config.default_instance_id}' is unavailable; "
+            f"using '{default_instance_id}' instead.",
+            file=sys.stderr,
+        )
+    return MultiworldConfig(
+        worlds=tuple(valid),
+        mods=config.mods,
+        default_instance_id=default_instance_id,
     )
-    problems = [f"Missing world.yaml for: {', '.join(sorted(missing))}"] if missing else []
-    if missing_shared:
-        problems.append("Missing shared content directories: " + ", ".join(missing_shared))
-    if problems:
-        raise MultiworldConfigError("; ".join(problems))
 
 
 def wait_for_mission_control(host: str, port: int, process: subprocess.Popen[Any]) -> None:
@@ -509,7 +533,7 @@ def main(argv: list[str] | None = None) -> int:
     config_path = Path(args.config).expanduser()
     try:
         config = load_multiworld_config(config_path, env=env)
-        validate_world_directories(config)
+        config = validate_world_directories(config)
         public_host = validate_public_host(
             args.public_host if args.public_host is not None else env.get("PUBLIC_HOST", "")
         )
