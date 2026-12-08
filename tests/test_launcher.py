@@ -26,11 +26,11 @@ class LaunchModeTests(unittest.TestCase):
 
     def test_mission_control_feature_selects_mc(self) -> None:
         self.assertTrue(is_mission_control({"TRSERVER_FEATURES": "mission-control"}))
-        self.assertTrue(is_mission_control({"TRSERVER_FEATURES": "dev_sample_activity,mission_control"}))
+        self.assertTrue(is_mission_control({"TRSERVER_FEATURES": "prop-editor,mission_control"}))
         self.assertTrue(is_mission_control({"TRSERVER_FEATURES": "MISSION-CONTROL"}))
 
     def test_world_features_do_not_select_mc(self) -> None:
-        self.assertFalse(is_mission_control({"TRSERVER_FEATURES": "dev_sample_activity,world-editor"}))
+        self.assertFalse(is_mission_control({"TRSERVER_FEATURES": "prop-editor,world-editor"}))
         self.assertFalse(is_mission_control({"TRSERVER_FEATURES": ""}))
         self.assertFalse(is_mission_control({}))
 

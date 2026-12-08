@@ -1,5 +1,8 @@
-.activity-layer { position: fixed; inset: 0; height: 100vh; height: var(--app-height, 100vh); z-index: 47; isolation: isolate; pointer-events: none; }
-.app-shell.activity-maximized .sidebar, .app-shell.activity-maximized .bottom-stack { visibility: hidden; }
+.activity-layer { position: fixed; inset: 0; height: 100vh; height: var(--app-height, 100vh); z-index: 44; isolation: isolate; pointer-events: none; }
+.app-shell.activity-maximized .sidebar, .app-shell.activity-maximized .bottom-stack, .app-shell.activity-maximized .log-panel { visibility: hidden; }
+.app-shell.activity-maximized #room-picker, .app-shell.activity-maximized #container-panel, .app-shell.activity-maximized .card-motion-layer, .app-shell.activity-maximized .coin-motion-layer { visibility: hidden; }
+.app-shell.activity-maximized:not(.onboarding) #status-tools, .app-shell.activity-maximized:not(.onboarding) #core-tools, .app-shell.activity-maximized:not(.onboarding) #connection-status { display: none; }
+.app-shell.activity-maximized .activity-window:not(.required) { border: 0; border-radius: 0; box-shadow: none; }
 .activity-layer > .activity-window { pointer-events: auto; }
 .activity-pills { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .activity-pills:empty { display: none; }
@@ -16,6 +19,15 @@
 .activity-controls button { display: grid; place-items: center; width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0 0 2px; border: 1px solid #04202e; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #3d7f9c, #174a63 58%, #0b3044); color: white; font: 700 20px/1 Arial, sans-serif; box-shadow: inset 0 1px 0 #ffffff59, inset 0 -3px 4px #00000059, 0 0 0 1px #d9ad6240, 0 2px 4px #0009; }
 .activity-controls .activity-close { background: radial-gradient(circle at 34% 26%, #ffab6b, #e0672a 55%, #9c3d12); border-color: #4a1c06; text-shadow: 0 1px 1px #0008; }
 .activity-controls button:hover { filter: brightness(1.2); }
+.activity-window:not(.required) > .activity-titlebar { display: none; }
+.topbar .activity-titlebar { flex: 1 1 auto; min-height: 0; gap: var(--toolbar-gap); padding: 0; background: none; border: 0; box-shadow: none; }
+.topbar .activity-titlebar[hidden] { display: none; }
+.topbar .activity-titlebar .activity-title { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+.topbar .activity-titlebar .activity-title strong { font-size: clamp(15px, 1.8vw, 21px); }
+.topbar .activity-titlebar .activity-subtitle { flex: 0 1 auto; }
+.topbar .activity-titlebar.attention { animation: activity-attention 1s ease-in-out infinite alternate; border-radius: 10px; }
+.topbar .activity-titlebar .activity-controls { gap: 6px; }
+.topbar .activity-titlebar .activity-controls button { width: var(--toolbar-icon-size); height: var(--toolbar-icon-size); min-width: var(--toolbar-icon-size); min-height: var(--toolbar-icon-size); font-size: clamp(16px, 2vw, 22px); }
 .activity-window :focus-visible, .activity-window:focus-visible { outline: 3px solid #f4ce88; outline-offset: -3px; }
 .activity-body { flex: 1 1 auto; min-height: 0; min-width: 0; padding: 0; }
 .activity-body iframe { display: block; width: 100%; height: 100%; border: 0; background: #071c24; }
@@ -24,9 +36,7 @@
 .onboarding .activity-window.required { box-shadow: 0 0 0 1px #000, 0 0 0 3px #0c2c3b, 0 0 0 4px #d9ad6280, 0 18px 64px #0009; }
 @keyframes activity-attention { to { background-color: #826024; box-shadow: inset 0 0 22px #f2b46b70; } }
 @media (max-width: 780px), (orientation: portrait), (max-height: 550px) {
-  /* Phones: the activity window covers the whole client, not just the board. */
-  .app-shell:not(.onboarding) .activity-layer { inset: 0; z-index: 70; }
-  .activity-window:not(.required) { border: 0; border-radius: 0; box-shadow: none; animation-name: shade-in; }
+  .activity-window:not(.required) { animation-name: shade-in; }
 }
 @media (max-width: 480px) {
   .activity-titlebar { gap: 4px; padding-left: 8px; }

@@ -9,7 +9,7 @@ import logging
 
 from server.behaviors.dispatcher import BehaviorDispatcher
 from server.behaviors.events import BehaviorEvent, PeepRef
-from server.commands.outcomes import PendingRoomBroadcast
+from server.events import PendingRoomBroadcast
 from server.content.worlds import WorldDefinition
 
 

@@ -3,11 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-import base64
-import io
 import re
 import unicodedata
-from typing import Any
 
 from server.content.common import ContentError
 
@@ -66,14 +63,6 @@ DEFAULT_WHITEBOARD_FRAME = {
     "accent": "#c9a45c",
 }
 # Caps used only when rasterizing pre-image vector whiteboards.
-LEGACY_WHITEBOARD_MAX_STROKES = 500
-LEGACY_WHITEBOARD_MAX_POINTS = 6000
-LEGACY_WHITEBOARD_MAX_POINTS_PER_STROKE = 400
-LEGACY_WHITEBOARD_MAX_TEXTS = 20
-LEGACY_WHITEBOARD_MAX_TEXT_LENGTH = 160
-LEGACY_WHITEBOARD_MAX_TEXT_SIZE = 120
-LEGACY_WHITEBOARD_MIN_TEXT_SIZE = 12
-LEGACY_WHITEBOARD_MAX_STROKE_WIDTH = 40
 
 DEFAULT_SIGN_SURFACE = {"text": DEFAULT_SIGN_TEXT}
 DEFAULT_WHITEBOARD_SURFACE = {
@@ -164,8 +153,6 @@ def load_authored_surface(
     raw_instance: Mapping[str, Any],
     render_kind: str,
     context: str,
-    *,
-    allow_legacy_whiteboards: bool = False,
 ) -> dict[str, object] | None:
     """Load an authored starting surface for a sign or whiteboard prop."""
 
@@ -179,14 +166,6 @@ def load_authored_surface(
             raise ContentError(f"{context}: {exc}") from exc
     if render_kind == "whiteboard":
         try:
-            if isinstance(raw_surface, dict) and (
-                "strokes" in raw_surface or "texts" in raw_surface
-            ):
-                if not allow_legacy_whiteboards:
-                    raise ValueError(
-                        "Legacy vector whiteboards require --legacy-features svg-boards."
-                    )
-                return dict(normalize_legacy_whiteboard(raw_surface))
             return dict(validate_whiteboard(raw_surface))
         except ValueError as exc:
             raise ContentError(f"{context}: {exc}") from exc
@@ -276,131 +255,6 @@ def validate_whiteboard(raw_value: object) -> dict[str, object]:
     }
 
 
-def normalize_legacy_whiteboard(raw_value: object) -> dict[str, object]:
-    """Validate and normalize a pre-image vector whiteboard for conversion."""
-
-    if not isinstance(raw_value, dict):
-        raise ValueError("Whiteboard content must be a strokes and texts object.")
-    unknown = set(raw_value) - {"strokes", "texts"}
-    if unknown:
-        raise ValueError("Whiteboard content may contain only strokes and texts.")
-    raw_strokes = raw_value.get("strokes", [])
-    raw_texts = raw_value.get("texts", [])
-    if not isinstance(raw_strokes, list) or not isinstance(raw_texts, list):
-        raise ValueError("Whiteboard strokes and texts must be lists.")
-    if len(raw_strokes) > LEGACY_WHITEBOARD_MAX_STROKES:
-        raise ValueError(f"A whiteboard may contain at most {LEGACY_WHITEBOARD_MAX_STROKES} strokes.")
-    if len(raw_texts) > LEGACY_WHITEBOARD_MAX_TEXTS:
-        raise ValueError(f"A whiteboard may contain at most {LEGACY_WHITEBOARD_MAX_TEXTS} text labels.")
-    strokes: list[dict[str, object]] = []
-    points_total = 0
-    for index, raw_stroke in enumerate(raw_strokes):
-        if not isinstance(raw_stroke, dict):
-            raise ValueError(f"Whiteboard stroke {index + 1} must be an object.")
-        color = raw_stroke.get("color")
-        if not isinstance(color, str) or not _HEX_COLOR.fullmatch(color):
-            raise ValueError(f"Whiteboard stroke {index + 1} has an invalid color.")
-        width = _bounded_number(
-            raw_stroke.get("width"),
-            1,
-            LEGACY_WHITEBOARD_MAX_STROKE_WIDTH,
-            f"Whiteboard stroke {index + 1} width",
-        )
-        raw_points = raw_stroke.get("points")
-        if not isinstance(raw_points, list) or not raw_points:
-            raise ValueError(f"Whiteboard stroke {index + 1} needs at least one point.")
-        if len(raw_points) > LEGACY_WHITEBOARD_MAX_POINTS_PER_STROKE:
-            raise ValueError(
-                f"Whiteboard stroke {index + 1} may contain at most "
-                f"{LEGACY_WHITEBOARD_MAX_POINTS_PER_STROKE} points."
-            )
-        points_total += len(raw_points)
-        if points_total > LEGACY_WHITEBOARD_MAX_POINTS:
-            raise ValueError(f"A whiteboard may contain at most {LEGACY_WHITEBOARD_MAX_POINTS} points.")
-        points: list[list[float]] = []
-        for raw_point in raw_points:
-            if not isinstance(raw_point, (list, tuple)) or len(raw_point) != 2:
-                raise ValueError(f"Whiteboard stroke {index + 1} points must be [x, y] pairs.")
-            points.append([
-                _bounded_number(raw_point[0], 0, WHITEBOARD_WIDTH, "Whiteboard point x"),
-                _bounded_number(raw_point[1], 0, WHITEBOARD_HEIGHT, "Whiteboard point y"),
-            ])
-        strokes.append({"color": color.lower(), "width": width, "points": points})
-    texts: list[dict[str, object]] = []
-    for index, raw_text in enumerate(raw_texts):
-        if not isinstance(raw_text, dict):
-            raise ValueError(f"Whiteboard text {index + 1} must be an object.")
-        content = raw_text.get("text")
-        if not isinstance(content, str) or not content.strip():
-            raise ValueError(f"Whiteboard text {index + 1} must be a non-empty string.")
-        content = _normalize_text(content)
-        if len(content) > LEGACY_WHITEBOARD_MAX_TEXT_LENGTH:
-            raise ValueError(
-                f"Whiteboard text {index + 1} must be at most {LEGACY_WHITEBOARD_MAX_TEXT_LENGTH} characters."
-            )
-        color = raw_text.get("color")
-        if not isinstance(color, str) or not _HEX_COLOR.fullmatch(color):
-            raise ValueError(f"Whiteboard text {index + 1} has an invalid color.")
-        texts.append({
-            "text": content,
-            "x": _bounded_number(raw_text.get("x"), 0, WHITEBOARD_WIDTH, "Whiteboard text x"),
-            "y": _bounded_number(raw_text.get("y"), 0, WHITEBOARD_HEIGHT, "Whiteboard text y"),
-            "size": _bounded_number(
-                raw_text.get("size"),
-                LEGACY_WHITEBOARD_MIN_TEXT_SIZE,
-                LEGACY_WHITEBOARD_MAX_TEXT_SIZE,
-                "Whiteboard text size",
-            ),
-            "color": color.lower(),
-        })
-    return {"strokes": strokes, "texts": texts}
-
-
-def rasterize_legacy_whiteboard(raw_value: object) -> str:
-    """Render a normalized legacy vector whiteboard to a PNG data URL."""
-
-    surface = normalize_legacy_whiteboard(raw_value)
-
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-    except ImportError as exc:  # pragma: no cover - Pillow is a required dependency
-        raise ValueError("Server image support is unavailable.") from exc
-
-    image = Image.new("RGB", (WHITEBOARD_WIDTH, WHITEBOARD_HEIGHT), "#fbfbf7")
-    draw = ImageDraw.Draw(image)
-    for stroke in surface["strokes"]:
-        points = [(float(x), float(y)) for x, y in stroke["points"]]
-        width = max(1, int(round(float(stroke["width"]))))
-        if len(points) == 1:
-            x, y = points[0]
-            draw.ellipse([x - width / 2, y - width / 2, x + width / 2, y + width / 2], fill=str(stroke["color"]))
-        else:
-            draw.line(points, fill=str(stroke["color"]), width=width, joint="curve")
-    for item in surface["texts"]:
-        size = max(1, int(round(float(item["size"]))))
-        try:
-            font = ImageFont.load_default(size=size)
-        except TypeError:  # pragma: no cover - older Pillow fallback
-            font = ImageFont.load_default()
-        draw.text((float(item["x"]), float(item["y"])), str(item["text"]), fill=str(item["color"]), font=font)
-
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
-    return f"data:image/png;base64,{encoded}"
-
-
 def _normalize_text(value: str) -> str:
     normalized = unicodedata.normalize("NFC", value).replace("\r\n", "\n").replace("\r", "\n")
     return normalized.strip("\n")
-
-
-def _bounded_number(raw_value: Any, minimum: float, maximum: float, label: str) -> float:
-    if isinstance(raw_value, bool) or not isinstance(raw_value, (int, float)):
-        raise ValueError(f"{label} must be a number.")
-    value = float(raw_value)
-    if value != value or value in (float("inf"), float("-inf")):
-        raise ValueError(f"{label} must be a finite number.")
-    if not (minimum <= value <= maximum):
-        raise ValueError(f"{label} must be between {minimum} and {maximum}.")
-    return round(value, 2)

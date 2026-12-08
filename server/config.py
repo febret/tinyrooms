@@ -21,27 +21,16 @@ _MOD_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _BASE_PATH_PATTERN = re.compile(r"^/[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*$")
 MC_FEATURE_ALIASES = frozenset({"mission-control", "mission_control"})
 # MC aliases select the launcher process; they are not needed to enroll a world.
-# Editor flags enable routes, not powers: world-editor/card-database still require
-# builder, game-master, or admin; prop-editor and asset-bakery require admin.
+# Editor flags enable routes, not powers: world-editor still requires
+# builder, game-master, or admin; prop-editor requires admin.
 # Cutscenes have no subsystem flag; reduced motion suppresses client playback.
 KNOWN_FEATURES = frozenset(
     {
-        "dev-sample-activity",
-        "dev_sample_activity",
         "world-editor",
-        "card-database",
         "prop-editor",
-        "cutscene-catalog",
-        "asset-bakery",
         *MC_FEATURE_ALIASES,
     }
 )
-# Opt-in compatibility for whiteboards drawn before image-backed surfaces.
-# svg-boards enables reading and rasterizing legacy vector whiteboards.
-KNOWN_LEGACY_FEATURES = frozenset({"svg-boards"})
-# Legacy flags inherited by spawned world children unless an explicit value
-# (including the empty string, which disables them) is saved for the instance.
-DEFAULT_LEGACY_FEATURES = "svg-boards"
 
 
 def selects_mission_control(raw_value: str) -> bool:
@@ -219,8 +208,6 @@ class AppConfig:
     # Root-page redirect for unauthenticated or wrong-world/instance profiles;
     # legacy profiles without an instance id may pass a matching world check.
     entry_url: str | None = None
-    # Opt-in compatibility for legacy content, such as vector whiteboards.
-    legacy_features: frozenset[str] = frozenset()
     # Optional per-instance gameplay tuning; absent means core defaults.
     options_path: Path | None = None
     gameplay_options: GameplayOptions = field(default_factory=GameplayOptions)
@@ -318,33 +305,16 @@ class AppConfig:
 
 
 def parse_features(raw_value: str) -> frozenset[str]:
-    """Parse case-sensitive known flags; planned dynamic_peeps is not accepted.
-
-    ``dev_sample_activity`` is normalized to ``dev-sample-activity``.
-    """
+    """Parse case-sensitive known flags; planned dynamic_peeps is not accepted."""
 
     features: set[str] = set()
     for feature in parse_csv_set(raw_value):
         if not _FEATURE_PATTERN.match(feature):
             raise ConfigError(f"Invalid feature flag '{feature}'.")
-        canonical = "dev-sample-activity" if feature == "dev_sample_activity" else feature
-        if canonical not in KNOWN_FEATURES:
+        if feature not in KNOWN_FEATURES:
             raise ConfigError(f"Unsupported feature flag '{feature}'.")
-        features.add(canonical)
+        features.add(feature)
     return frozenset(features)
-
-
-def parse_legacy_features(raw_value: str) -> frozenset[str]:
-    """Parse comma-separated legacy compatibility flags such as svg-boards."""
-
-    legacy: set[str] = set()
-    for feature in parse_csv_set(raw_value):
-        if not _FEATURE_PATTERN.match(feature):
-            raise ConfigError(f"Invalid legacy feature flag '{feature}'.")
-        if feature not in KNOWN_LEGACY_FEATURES:
-            raise ConfigError(f"Unsupported legacy feature flag '{feature}'.")
-        legacy.add(feature)
-    return frozenset(legacy)
 
 
 def parse_mods(raw_value: str) -> frozenset[str]:
@@ -441,7 +411,6 @@ def load_config(env: dict[str, str] | None = None, repo_root: Path | None = None
 
     feature_value = values.get("TRSERVER_FEATURES", "")
     features = parse_features(feature_value)
-    legacy_features = parse_legacy_features(values.get("TRSERVER_LEGACY_FEATURES", ""))
 
     admin_value = values.get("TRSERVER_ADMINS", "")
     bootstrap_admins = frozenset(
@@ -529,7 +498,6 @@ def load_config(env: dict[str, str] | None = None, repo_root: Path | None = None
         fx_path=fx_path,
         new_account_passphrase=passphrase,
         features=features,
-        legacy_features=legacy_features,
         bootstrap_admins=bootstrap_admins,
         timezone_name=timezone_name,
         timezone=timezone,

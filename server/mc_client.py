@@ -21,7 +21,7 @@ from server.version import BUILD_VERSION, BUILD_VERSION_HASH
 
 
 if TYPE_CHECKING:
-    from server.app import RuntimeState
+    from server.runtime_state import RuntimeState
 
 
 LOGGER = logging.getLogger("tinyrooms.mc")

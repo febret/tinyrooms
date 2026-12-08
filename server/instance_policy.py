@@ -9,12 +9,12 @@ values from their environment.
 from __future__ import annotations
 
 import json
-import os
-import tempfile
 import threading
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
+
+from server.atomic_file import atomic_write_text
 
 POLICY_VERSION = 1
 POLICY_FILENAME = "instance-policy.json"
@@ -202,27 +202,8 @@ class InstancePolicyStore:
         return updated
 
     def _write(self, policy: InstancePolicy) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = json.dumps(policy.to_dict(), sort_keys=True, indent=2) + "\n"
-        descriptor, temporary = tempfile.mkstemp(
-            prefix=".instance-policy-", dir=str(self.path.parent), text=True
-        )
-        try:
-            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-                handle.write(payload)
-                handle.flush()
-                os.fsync(handle.fileno())
-            try:
-                os.chmod(temporary, 0o600)
-            except OSError:
-                pass
-            os.replace(temporary, self.path)
-        finally:
-            try:
-                if os.path.exists(temporary):
-                    os.unlink(temporary)
-            except OSError:
-                pass
+        atomic_write_text(self.path, payload, mode=0o600)
         try:
             stat = self.path.stat()
             self._signature = (stat.st_mtime_ns, stat.st_size)

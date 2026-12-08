@@ -20,6 +20,7 @@ from server.base_path import BasePathMiddleware, render_html
 from server.config import ensure_contained
 from server.instance_policy import InstancePolicyStore
 from server.mission_control import routes as mc_routes
+from server.mission_control import routes_users as mc_user_routes
 from server.mission_control.audit import McAuditLog
 from server.mission_control.auth import McSessionStore
 from server.mission_control.config import MCConfig
@@ -72,12 +73,6 @@ def build_runtime(config: MCConfig) -> McRuntime:
     """Build the mission-control runtime graph."""
 
     ensure_profile_database(config.profiles_db_path)
-    try:
-        from server.mission_control.sticker_migration import migrate_legacy_custom_stickers
-
-        migrate_legacy_custom_stickers(config)
-    except Exception:  # noqa: BLE001 - sticker recovery must never block startup
-        LOGGER.exception("mc.sticker_migration_failed")
     hub = DatabaseHub(config.profiles_db_path)
     policy_store = InstancePolicyStore(
         config.instance_policy_path or (config.users_path / "instance-policy.json"),
@@ -115,7 +110,7 @@ def build_runtime(config: MCConfig) -> McRuntime:
             return None
 
     users = UserManager(hub, profiles, audit, card_catalog_for=_card_catalog_for)
-    vibes = VibesManager(hub, profiles, registry, audit)
+    vibes = VibesManager(hub, registry, audit)
     verify: object = True
     if config.insecure_tls:
         verify = False
@@ -152,7 +147,11 @@ async def _sweep_stale(runtime: McRuntime) -> None:
     interval = max(1.0, runtime.config.heartbeat_seconds)
     while True:
         await asyncio.sleep(interval)
-        runtime.registry.evict_stale()
+        if runtime.registry.evict_stale() and runtime.world_map.enabled:
+            try:
+                runtime.world_map.update()
+            except Exception:  # noqa: BLE001
+                LOGGER.exception("world_map.update_failed")
 
 
 def _safe_ui_path(root: Path, requested: str) -> Path:
@@ -222,6 +221,7 @@ def create_mc_app(config: MCConfig) -> FastAPI:
         return JSONResponse(status_code=500, content={"ok": False, "code": "server_error", "message": "Server error."})
 
     app.include_router(mc_routes.router)
+    app.include_router(mc_user_routes.router)
     app.include_router(entry_router)
     app.include_router(showcase_router)
 

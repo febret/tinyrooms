@@ -36,6 +36,7 @@ plain lines otherwise, and honors ``NO_COLOR``.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import io
 import json
@@ -112,7 +113,48 @@ _TOOLS_DIR = str(Path(__file__).resolve().parent)
 if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
 
-from deploy_console import CONSOLE, Console  # noqa: E402
+class Console:
+    """Plain deployment console; spinner/progress hooks are no-ops."""
+    def __init__(self, stream=None, *, color: bool | None = None, animated: bool | None = None) -> None:
+        del color, animated
+        self.stream = stream if stream is not None else sys.stdout
+    def write_line(self, text: str) -> None:
+        self.stream.write(text + "\n")
+        self.stream.flush()
+    def phase(self, index: int, total: int, title: str) -> None:
+        self.write_line(f"[{index}/{total}] {title}")
+    def success(self, message: str) -> None:
+        self.write_line(f"[ok] {message}")
+    def info(self, message: str) -> None:
+        self.write_line(f"  {message}")
+    def warning(self, message: str) -> None:
+        self.write_line(f"[!] {message}")
+    def error(self, message: str) -> None:
+        self.write_line(f"[x] {message}")
+    def start_spinner(self, label: str) -> None:
+        self.write_line(f"{label} ...")
+    def update_spinner(self, label: str) -> None:
+        del label
+    def stop_spinner(self) -> None:
+        return None
+    @contextlib.contextmanager
+    def spinner(self, label: str, done: str | None = None) -> Iterator[None]:
+        self.start_spinner(label)
+        try:
+            yield
+        finally:
+            self.stop_spinner()
+        if done is not None:
+            self.success(done)
+    @contextlib.contextmanager
+    def progress(self, label: str, total: int) -> Iterator[Callable[[int], None]]:
+        del total
+        self.write_line(f"{label} ...")
+        yield lambda count: None
+
+
+CONSOLE = Console()
+
 from deploy_content import (  # noqa: E402
     DEFAULT_CONTENT_FILE,
     ContentConfigError,

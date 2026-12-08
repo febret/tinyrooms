@@ -7,7 +7,6 @@ from pathlib import Path
 
 from server.mission_control.audit import McAuditLog
 from server.mission_control.registry import SPAWNED, InstanceRegistry
-from server.profiles import ProfileRepository
 from server.security import utc_now
 from server.state.migrations import DatabaseHub
 
@@ -44,7 +43,6 @@ class VibesManager:
     def __init__(
         self,
         hub: DatabaseHub,
-        profiles: ProfileRepository,
         registry: InstanceRegistry,
         audit: McAuditLog,
     ) -> None:

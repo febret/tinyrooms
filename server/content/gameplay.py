@@ -11,6 +11,9 @@ from server.content.titles import TitlesContent, load_titles_content
 from server.game.modifiers import STAT_TARGETS
 
 
+DEFAULT_MAX_EQUIPPED = 5
+
+
 BASE_MAX_HEALTH = 50
 BASE_MAX_CLEANLINESS = 100
 

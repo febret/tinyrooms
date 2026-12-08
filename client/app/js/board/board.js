@@ -81,7 +81,6 @@ function targetPosition(position) {
   target.y += TOP;
   return target;
 }
-const FLOOR_PLANE = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP);
 
 /** Convert a world-space point on the floor back into an authoritative [x%, y%, z] position. */
 function boardPositionFromWorld(point) {
@@ -98,6 +97,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
   overlay.setAttribute("aria-live", "polite");
   canvas.dataset.boardReady = "false";
   let quality = resolveBoardQuality();
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TOP);
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
@@ -461,7 +461,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       -(clientY - bounds.top) / bounds.height * 2 + 1,
     );
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.ray.intersectPlane(FLOOR_PLANE, new THREE.Vector3());
+    const hit = raycaster.ray.intersectPlane(floorPlane, new THREE.Vector3());
     if (!hit) return null;
     return { position: boardPositionFromWorld(hit), screen: ndcToScreen(hit.clone().project(camera), bounds) };
   }
@@ -545,7 +545,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
     if (!current) return;
     current.root.position.y = boardLift;
     if (roomTransition) roomTransition.newBase.y = boardLift;
-    FLOOR_PLANE.constant = -(TOP + boardLift);
+    floorPlane.constant = -(TOP + boardLift);
   }
 
   /**
@@ -561,7 +561,7 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
   /** True when a screen point falls inside the selected prop's drag circle. */
   function pickDragCircle(event) {
     if (editSelectionLocked() || !editSelectionObject || !editSelectionId || !(gizmo.circleRadius > 0) || !setRayFromEvent(event)) return null;
-    const point = raycaster.ray.intersectPlane(FLOOR_PLANE, new THREE.Vector3());
+    const point = raycaster.ray.intersectPlane(floorPlane, new THREE.Vector3());
     if (!point) return null;
     const dx = point.x - editSelectionObject.position.x;
     const dz = point.z - editSelectionObject.position.z;
@@ -1641,6 +1641,8 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
     /** Diff normalized server state into the scene: only changed floor/props/cards are touched. */
     async render(state) {
       if (disposed) return;
+      // The activity manager resumes with a full render once the room is visible again.
+      if (activityMaximized) return;
       selection = state.selection;
       reducedMotion = Boolean(state.ui?.reducedMotion);
       showActiveProps = Boolean(state.ui?.outlineActiveProps);
@@ -1750,6 +1752,8 @@ export function createBoard({ canvas, overlay, onSelect, onDropPoint, onEditSele
       observer.disconnect();
       if (resizeFrame) cancelAnimationFrame(resizeFrame);
       resizeFrame = 0;
+      if (fitFrame) cancelAnimationFrame(fitFrame);
+      fitFrame = 0;
       controls.removeEventListener("start", markAdjusted);
       controls.removeEventListener("change", requestCameraFrame);
       controls.dispose();

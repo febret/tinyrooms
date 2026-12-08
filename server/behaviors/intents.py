@@ -15,15 +15,15 @@ import sqlite3
 from server.behaviors import sprite_actions
 from server.behaviors.context import BehaviorContext, Intent
 from server.behaviors.events import BehaviorEvent, PeepRef
-from server.commands.outcomes import PendingRoomBroadcast
-from server.content.levels import DEFAULT_MAX_EQUIPPED
-from server.content.prop_assets import prop_model_url
+from server.events import PendingRoomBroadcast
+from server.content.gameplay import DEFAULT_MAX_EQUIPPED
+from server.content.prop_definitions import prop_model_url
 from server.game.buffs import BuffInstance, DAILY, TIMED, apply_buff as apply_buff_instances
 from server.game.decals import clear_decals, decals_payload, upsert_decal
 from server.security import utc_now
 from server.services import dynamic_cards as dynamic_card_store
 from server.services.cards import auto_equip_new_stacks, grant_card_to_inventory
-from server.services.npc_movement import resolve_npc_move
+from server.services.rooms_types import resolve_npc_move
 
 
 DEFAULT_HIDE_SECONDS = 3600.0
@@ -306,6 +306,46 @@ class BehaviorIntentMixin:
             )
         )
 
+    def _append_counter_broadcast(
+        self,
+        result: BehaviorResult,
+        event: BehaviorEvent,
+        account_id: str,
+        snapshot: object,
+        *,
+        source_id: str | None,
+        deltas: Mapping[str, float] | None = None,
+    ) -> None:
+        """Queue the shared counter.updated room event for a stat change."""
+
+        if event.room_id is None:
+            return
+        account = self._profiles.get_account_by_id(account_id)
+        deltas = deltas or {}
+        result.room_broadcasts.append(
+            PendingRoomBroadcast(
+                room_id=event.room_id,
+                event={
+                    "type": "counter.updated",
+                    "room_id": event.room_id,
+                    "target_id": account_id,
+                    "target_label": account.username_display if account else "",
+                    "health_delta": deltas.get("health", 0),
+                    "energy_delta": deltas.get("energy", 0),
+                    "cleanliness_delta": deltas.get("cleanliness", 0),
+                    "health": snapshot.health,
+                    "energy": snapshot.energy,
+                    "cleanliness": snapshot.cleanliness,
+                    "max_health": snapshot.effective.max_health,
+                    "max_energy": snapshot.effective.max_energy,
+                    "max_cleanliness": snapshot.effective.max_cleanliness,
+                    "statuses": list(snapshot.statuses),
+                    "decals": decals_payload(list(snapshot.decals)),
+                    "source_id": source_id,
+                },
+            )
+        )
+
     def _apply_counter(
         self,
         connection: sqlite3.Connection,
@@ -329,31 +369,14 @@ class BehaviorIntentMixin:
             self._log("behavior.intent.skipped", kind="apply_counter", reason="unknown_counter", counter=counter)
             return
         snapshot = self._stats.apply_in_transaction(connection, account_id, **kwargs)
-        if event.room_id is not None:
-            account = self._profiles.get_account_by_id(account_id)
-            result.room_broadcasts.append(
-                PendingRoomBroadcast(
-                    room_id=event.room_id,
-                    event={
-                        "type": "counter.updated",
-                        "room_id": event.room_id,
-                        "target_id": account_id,
-                        "target_label": account.username_display if account else "",
-                        "health_delta": delta if counter == "health" else 0,
-                        "energy_delta": delta if counter == "energy" else 0,
-                        "cleanliness_delta": delta if counter == "cleanliness" else 0,
-                        "health": snapshot.health,
-                        "energy": snapshot.energy,
-                        "cleanliness": snapshot.cleanliness,
-                        "max_health": snapshot.effective.max_health,
-                        "max_energy": snapshot.effective.max_energy,
-                        "max_cleanliness": snapshot.effective.max_cleanliness,
-                        "statuses": list(snapshot.statuses),
-                        "decals": decals_payload(list(snapshot.decals)),
-                        "source_id": context.actor.account_id,
-                    },
-                )
-            )
+        self._append_counter_broadcast(
+            result,
+            event,
+            account_id,
+            snapshot,
+            source_id=context.actor.account_id,
+            deltas={counter: delta},
+        )
 
     def _apply_set_counter(
         self,
@@ -382,31 +405,13 @@ class BehaviorIntentMixin:
         if kwargs is None:
             return
         updated = self._stats.apply_in_transaction(connection, account_id, **kwargs)
-        if event.room_id is None:
-            return
-        account = self._profiles.get_account_by_id(account_id)
-        result.room_broadcasts.append(
-            PendingRoomBroadcast(
-                room_id=event.room_id,
-                event={
-                    "type": "counter.updated",
-                    "room_id": event.room_id,
-                    "target_id": account_id,
-                    "target_label": account.username_display if account else "",
-                    "health_delta": delta if counter == "health" else 0,
-                    "energy_delta": delta if counter == "energy" else 0,
-                    "cleanliness_delta": delta if counter == "cleanliness" else 0,
-                    "health": updated.health,
-                    "energy": updated.energy,
-                    "cleanliness": updated.cleanliness,
-                    "max_health": updated.effective.max_health,
-                    "max_energy": updated.effective.max_energy,
-                    "max_cleanliness": updated.effective.max_cleanliness,
-                    "statuses": list(updated.statuses),
-                    "decals": decals_payload(list(updated.decals)),
-                    "source_id": context.actor.account_id,
-                },
-            )
+        self._append_counter_broadcast(
+            result,
+            event,
+            account_id,
+            updated,
+            source_id=context.actor.account_id,
+            deltas={counter: delta},
         )
 
     def _apply_buff(self, connection: sqlite3.Connection, payload: Mapping[str, object], context: BehaviorContext) -> None:
@@ -494,28 +499,12 @@ class BehaviorIntentMixin:
             lambda data: data.__setitem__("decals", list(decals)),
         )
         snapshot = self._stats.reconcile_in_transaction(connection, account_id)
-        if event.room_id is None:
-            return
-        account = self._profiles.get_account_by_id(account_id)
-        result.room_broadcasts.append(
-            PendingRoomBroadcast(
-                room_id=event.room_id,
-                event={
-                    "type": "counter.updated",
-                    "room_id": event.room_id,
-                    "target_id": account_id,
-                    "target_label": account.username_display if account else "",
-                    "health": snapshot.health,
-                    "energy": snapshot.energy,
-                    "cleanliness": snapshot.cleanliness,
-                    "max_health": snapshot.effective.max_health,
-                    "max_energy": snapshot.effective.max_energy,
-                    "max_cleanliness": snapshot.effective.max_cleanliness,
-                    "statuses": list(snapshot.statuses),
-                    "decals": decals_payload(list(snapshot.decals)),
-                    "source_id": context.actor.account_id,
-                },
-            )
+        self._append_counter_broadcast(
+            result,
+            event,
+            account_id,
+            snapshot,
+            source_id=context.actor.account_id,
         )
 
     def _apply_grant(self, connection: sqlite3.Connection, payload: Mapping[str, object], context: BehaviorContext) -> None:
@@ -949,41 +938,24 @@ class BehaviorIntentMixin:
         except ValueError as exc:
             self._log("behavior.intent.skipped", kind="move_through", reason=str(exc))
             return
-        self._peep_states.set_in_transaction(connection, peep.id, move.destination_room_id)
-        if self._sprites is not None:
-            self._sprites.forget_npc(peep.id)
-        source_room = self._world.rooms[move.source_room_id]
-        result.room_broadcasts.append(
-            PendingRoomBroadcast(
-                room_id=move.source_room_id,
-                event=peep_leave_event(
-                    peep_id=peep.id,
-                    label=peep.label,
-                    room_id=move.source_room_id,
-                    destination_room_id=move.destination_room_id,
-                    direction=move.direction,
-                ),
-            )
+        sprite_actions.apply_move_peep(
+            world=self._world,
+            peep_states=self._peep_states,
+            sprites=self._sprites,
+            current_room=self._current_peep_room,
+            connection=connection,
+            payload={"peep_id": peep.id, "room_id": move.destination_room_id},
+            result=result,
+            deferred=deferred,
+            log=self._log,
+            direction=move.direction,
+            has_open_dialog=self._has_open_dialog,
         )
-        result.room_broadcasts.append(
-            PendingRoomBroadcast(
-                room_id=move.destination_room_id,
-                event=peep_enter_event(
-                    peep_id=peep.id,
-                    label=peep.label,
-                    room_id=move.destination_room_id,
-                    source_room_id=move.source_room_id,
-                    source_room_label=source_room.label,
-                ),
-            )
-        )
-        target_peep = peep.id
-        target_room = move.destination_room_id
 
-        def record_move() -> None:
-            self._peep_states.record(target_peep, target_room)
-
-        deferred.append(record_move)
+    def _has_open_dialog(self, peep_id: str) -> bool:
+        dialogs = getattr(self, "_dialogs", None)
+        check = getattr(dialogs, "has_open_session", None)
+        return bool(callable(check) and peep_id and check(peep_id))
 
     def _apply_move_peep(
         self,
@@ -994,12 +966,6 @@ class BehaviorIntentMixin:
         deferred: list[object],
     ) -> None:
         del context
-        peep_id = str(payload.get("peep_id", ""))
-        dialogs = getattr(self, "_dialogs", None)
-        has_open = getattr(dialogs, "has_open_session", None)
-        if callable(has_open) and peep_id and has_open(peep_id):
-            self._log("behavior.intent.skipped", kind="move_peep", reason="in_conversation")
-            return
         sprite_actions.apply_move_peep(
             world=self._world,
             peep_states=self._peep_states,
@@ -1010,6 +976,7 @@ class BehaviorIntentMixin:
             result=result,
             deferred=deferred,
             log=self._log,
+            has_open_dialog=self._has_open_dialog,
         )
 
     def _apply_set_environment(
@@ -1107,11 +1074,11 @@ class BehaviorIntentMixin:
         if state_name not in definition.states:
             self._log("behavior.intent.skipped", kind="set_prop_state", reason="unknown_state")
             return
-        if self._prop_states is None:
+        if self._prop_runtime is None:
             self._log("behavior.intent.skipped", kind="set_prop_state", reason="no_service")
             return
         try:
-            self._prop_states.set(room_id, instance_id, state_name)
+            self._prop_runtime.set_state(room_id, instance_id, state_name)
             model_url = prop_model_url(self._world.id, definition, state_name)
         except Exception as exc:  # noqa: BLE001 - a state switch must not break the room loop
             self._log("behavior.intent.skipped", kind="set_prop_state", error=str(exc))

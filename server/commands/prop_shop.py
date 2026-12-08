@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from server.commands.activity_launch import resolve_activity, start_activity
-from server.commands.core import require_room_id
+from server.commands.helpers import require_room_id
 from server.commands.outcomes import CommandContext, CommandError, CommandOutcome
 from server.commands.parser import ParsedCommand
 from server.services.prop_shop import serialize_prop_entry

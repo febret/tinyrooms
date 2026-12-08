@@ -53,7 +53,6 @@ from server.content.prop_definitions import (
     resolve_default_prop_actions,
 )
 from server.content.recipes import RecipeDefinition, load_recipes
-from server.content.room_environment import load_editor_environment
 from server.content.room_grid import (
     DIRECTION_TRANSITIONS,
     DIRECTION_VECTORS,
@@ -93,9 +92,34 @@ EXIT_TRANSITION_TYPES = frozenset({
     "swipe-down",
 })
 POWER_NAMES = ("admin", "realtor", "builder", "moderator", "game-master")
-from server.content.prop_assets import (  # noqa: E402
+from server.content.prop_definitions import (  # noqa: E402
     prop_model_url,
 )
+
+
+EDITOR_ENVIRONMENT_KEYS = frozenset({"palette", "board_image_style", "board_image"})
+
+
+def load_editor_environment(raw_value: Any, room_id: str) -> tuple[str, ...]:
+    """Validate an authored room's editor environment keys."""
+
+    if raw_value is None:
+        return ()
+    if not isinstance(raw_value, dict):
+        raise ContentError(f"Room '{room_id}' editor must be a mapping.")
+    raw_keys = raw_value.get("environment", []) or []
+    if not isinstance(raw_keys, list):
+        raise ContentError(f"Room '{room_id}' editor.environment must be a list.")
+    keys: list[str] = []
+    for key in raw_keys:
+        if not isinstance(key, str) or key not in EDITOR_ENVIRONMENT_KEYS:
+            raise ContentError(
+                f"Room '{room_id}' editor.environment has unknown key '{key}'. "
+                f"Expected one of {', '.join(sorted(EDITOR_ENVIRONMENT_KEYS))}."
+            )
+        if key not in keys:
+            keys.append(key)
+    return tuple(keys)
 
 
 @dataclass(frozen=True, slots=True)
@@ -620,7 +644,6 @@ def load_world_definition(
     fx_root: Path | None = None,
     extra_recipes: Mapping[str, RecipeDefinition] | None = None,
     known_sounds: frozenset[str] | None = None,
-    allow_legacy_whiteboards: bool = False,
 ) -> WorldDefinition:
     """Load the immutable world definition set from YAML."""
 
@@ -838,7 +861,6 @@ def load_world_definition(
                     raw_instance,
                     props[prop_id].render_kind,
                     f"Room '{room_id}' prop '{prop_instance_id}' surface",
-                    allow_legacy_whiteboards=allow_legacy_whiteboards,
                 ),
                 sounds=parse_sounds(
                     raw_instance.get("sounds"),

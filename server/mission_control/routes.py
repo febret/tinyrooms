@@ -13,7 +13,6 @@ import subprocess
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
@@ -21,8 +20,16 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from server.commands.admin import ALLOWED_ADMIN_COMMANDS
-from server.config import ConfigError, normalize_base_path, parse_legacy_features
+from server.config import ConfigError, normalize_base_path
 from server.instance_policy import InstancePolicyError, WorldLimitError
+from server.mission_control.http_helpers import (
+    client_key as _client_key,
+    enforce_post as _enforce_post,
+    json_error as _json_error,
+    require_operator as _require_operator,
+    require_token as _require_token,
+    runtime_of as _runtime,
+)
 from server.mission_control.auth import MC_CSRF_COOKIE, MC_SESSION_COOKIE, McSession
 from server.mission_control.packages import RUNNING_VERSION_ID
 from server.mission_control.registry import (
@@ -61,7 +68,6 @@ class StartInstancePayload(BaseModel):
     host: str | None = None
     port: int | None = None
     features: str = ""
-    legacy_features: str | None = None
     admins: str = ""
     mods: str | None = None
 
@@ -76,49 +82,6 @@ class ChangeVersionPayload(BaseModel):
     """Instance version-change payload."""
 
     version: str | None = None
-
-
-class SetLegacyFeaturesPayload(BaseModel):
-    """Instance legacy-features payload; the empty string disables them."""
-
-    legacy_features: str = ""
-
-
-class EditUserPayload(BaseModel):
-    """User edit payload."""
-
-    fields: dict[str, object]
-
-
-class RepairUserDestinationPayload(BaseModel):
-    """Operator-selected replacement destination for one player."""
-
-    instance_id: str
-
-
-class AddInventoryPayload(BaseModel):
-    """Grant-one-stack payload for a player's inventory."""
-
-    card_def_id: str
-    quantity: int = 1
-    world_id: str | None = None
-    scope: str = "global"
-
-
-class EditInventoryPayload(BaseModel):
-    """Set-quantity payload for one inventory stack."""
-
-    quantity: int
-
-
-class EditVibePayload(BaseModel):
-    """Upsert payload for one directed vibe score."""
-
-    store: str
-    world_id: str = ""
-    source_peep_id: str
-    target_peep_id: str
-    value: int
 
 
 class RegisterPayload(BaseModel):
@@ -161,10 +124,6 @@ class CleanupVersionsPayload(BaseModel):
     ids: list[str] | None = None
 
 
-def _runtime(request: Request):
-    return request.app.state.mc
-
-
 def _with_route_warning(runtime: object, payload: dict[str, object]) -> dict[str, object]:
     """Attach a recent world-map failure to a lifecycle response."""
 
@@ -172,44 +131,6 @@ def _with_route_warning(runtime: object, payload: dict[str, object]) -> dict[str
     if warning:
         payload["warning"] = warning
     return payload
-
-
-def _json_error(status_code: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse(status_code=status_code, content={"ok": False, "code": code, "message": message})
-
-
-def _require_token(request: Request) -> None:
-    from server.routes.common import require_mc_token
-
-    runtime = _runtime(request)
-    try:
-        require_mc_token(
-            presented=request.headers.get("x-mc-token"),
-            expected=runtime.config.token,
-            path=request.url.path,
-        )
-    except Exception:
-        runtime.audit.record("unknown", "mc.token_rejected", result="denied", detail={"path": request.url.path})
-        raise
-
-
-def _require_operator(request: Request) -> McSession:
-    runtime = _runtime(request)
-    session = runtime.sessions.get(request.cookies.get(MC_SESSION_COOKIE))
-    if session is None:
-        raise HTTPException(status_code=401, detail="Authentication required.")
-    return session
-
-
-def _enforce_post(request: Request, session: McSession) -> None:
-    runtime = _runtime(request)
-    validate_origin(request.headers.get("origin"), runtime.config)
-    require_matching_csrf(session.csrf_token, request.headers.get("x-csrf-token"))
-
-
-def _client_key(request: Request) -> str:
-    client = request.client
-    return "unknown" if client is None else client.host
 
 
 async def _world_call(
@@ -363,7 +284,7 @@ async def fleet_heartbeat(request: Request, payload: HeartbeatPayload) -> dict[s
             "message": "Instance was restored by Mission Control and must re-register.",
             "needs_registration": True,
         }
-    return {"ok": True, "pending_commands": []}
+    return {"ok": True}
 
 
 @router.post("/api/mc/deregister")
@@ -556,10 +477,6 @@ async def start_server(request: Request, payload: StartInstancePayload) -> dict[
     users_path = Path(payload.users_path).expanduser() if payload.users_path else None
     name = payload.name or payload.world
     try:
-        parse_legacy_features(payload.legacy_features or "")
-    except ConfigError as exc:
-        return _json_error(400, "legacy_features_invalid", str(exc))
-    try:
         spawned = runtime.supervisor.start(
             name=name,
             world_path=world_path,
@@ -568,7 +485,6 @@ async def start_server(request: Request, payload: StartInstancePayload) -> dict[
             host=payload.host,
             port=payload.port,
             features=payload.features,
-            legacy_features=payload.legacy_features,
             admins=payload.admins,
             mods=payload.mods,
             version_path=version_path,
@@ -709,35 +625,6 @@ async def change_server_version(
     return {"ok": True, "server": runtime.registry.snapshot(updated)}
 
 
-@router.post("/api/mission-control/servers/{instance_id}/legacy-features")
-async def set_server_legacy_features(
-    request: Request,
-    instance_id: str,
-    payload: SetLegacyFeaturesPayload,
-) -> dict[str, object]:
-    """Update a spawned instance's legacy compatibility flags and apply them."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    record = runtime.registry.get(instance_id)
-    if record is None:
-        raise HTTPException(status_code=404, detail="Instance not found.")
-    if record.source != SPAWNED or record.spawn_config is None:
-        return _json_error(400, "legacy_external", "Only spawned instances can change legacy features.")
-    try:
-        parse_legacy_features(payload.legacy_features)
-    except ConfigError as exc:
-        return _json_error(400, "legacy_features_invalid", str(exc))
-    updated = runtime.supervisor.set_legacy_features(
-        instance_id,
-        legacy_features=payload.legacy_features,
-    )
-    if updated is None:
-        return _json_error(409, "legacy_features_unavailable", "Instance legacy features cannot be changed.")
-    return {"ok": True, "server": runtime.registry.snapshot(updated)}
-
-
 @router.post("/api/mission-control/servers/{instance_id}/rename")
 async def rename_server(request: Request, instance_id: str, payload: RenameInstancePayload) -> dict[str, object]:
     """Rename a spawned instance."""
@@ -796,7 +683,12 @@ async def delete_server(
         if not successor.registered_at or runtime.registry.snapshot(successor)["status"] != STATUS_RUNNING:
             return _json_error(400, "successor_unavailable", "Successor instance must be running and registered.")
     if record.source == SPAWNED:
-        runtime.supervisor.delete(instance_id)
+        if not runtime.supervisor.delete(instance_id):
+            return _json_error(
+                409,
+                "delete_refused",
+                "Instance could not be stopped; refusing to orphan its process.",
+            )
     else:
         try:
             await _world_call(runtime, record.endpoint, "POST", "/api/mc/shutdown")
@@ -1052,234 +944,6 @@ async def server_storage(request: Request, refresh: int = 0) -> dict[str, object
     runtime = _runtime(request)
     result = await asyncio.to_thread(runtime.server_info.storage, force=bool(refresh))
     return {"ok": True, **result}
-
-
-# --- User Manager -------------------------------------------------------------
-
-
-@router.get("/api/mission-control/users")
-async def list_users(request: Request, q: str | None = None, limit: int = 50) -> dict[str, object]:
-    """Search or list accounts."""
-
-    _require_operator(request)
-    runtime = _runtime(request)
-    return {"ok": True, "users": runtime.users.search(q, limit=max(1, min(limit, 200)))}
-
-
-@router.get("/api/mission-control/users/{account_id}")
-async def user_detail(request: Request, account_id: str) -> dict[str, object]:
-    """Return an account and its related rows."""
-
-    _require_operator(request)
-    runtime = _runtime(request)
-    detail = runtime.users.detail(account_id)
-    if detail is None:
-        raise HTTPException(status_code=404, detail="Account not found.")
-    return {"ok": True, "user": detail}
-
-
-@router.patch("/api/mission-control/users/{account_id}")
-async def edit_user(request: Request, account_id: str, payload: EditUserPayload) -> dict[str, object]:
-    """Apply supported edits to an account."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    try:
-        updated = runtime.users.edit("operator", account_id, payload.fields)
-    except ValueError as exc:
-        return _json_error(400, "user_edit_rejected", str(exc))
-    return {"ok": True, "user": updated}
-
-
-@router.post("/api/mission-control/users/{account_id}/inventory")
-async def add_inventory(request: Request, account_id: str, payload: AddInventoryPayload) -> dict[str, object]:
-    """Grant one new inventory stack to a player."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    try:
-        stack = runtime.users.add_inventory(
-            "operator",
-            account_id,
-            payload.card_def_id,
-            payload.quantity,
-            payload.world_id,
-            payload.scope,
-        )
-    except ValueError as exc:
-        return _json_error(400, "inventory_rejected", str(exc))
-    return {"ok": True, "stack": stack}
-
-
-@router.patch("/api/mission-control/users/{account_id}/inventory/{stack_id}")
-async def edit_inventory_stack(
-    request: Request,
-    account_id: str,
-    stack_id: str,
-    payload: EditInventoryPayload,
-) -> dict[str, object]:
-    """Set the quantity of one owned inventory stack."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    try:
-        runtime.users.edit_inventory("operator", account_id, stack_id, payload.quantity)
-    except ValueError as exc:
-        return _json_error(400, "inventory_rejected", str(exc))
-    return {"ok": True}
-
-
-@router.delete("/api/mission-control/users/{account_id}/inventory/{stack_id}")
-async def delete_inventory_stack(request: Request, account_id: str, stack_id: str) -> dict[str, object]:
-    """Delete one owned inventory stack."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    try:
-        runtime.users.delete_inventory("operator", account_id, stack_id)
-    except ValueError as exc:
-        return _json_error(400, "inventory_rejected", str(exc))
-    return {"ok": True}
-
-
-# --- Vibes Manager ------------------------------------------------------------
-
-
-@router.get("/api/mission-control/vibes")
-async def list_vibes(request: Request, q: str | None = None, limit: int = 200) -> dict[str, object]:
-    """List vibe rows from the profile DB and reachable spawned world DBs."""
-
-    _require_operator(request)
-    runtime = _runtime(request)
-    return {
-        "ok": True,
-        "stores": runtime.vibes.stores(),
-        **runtime.vibes.list_rows(q, limit=max(1, min(limit, 500))),
-    }
-
-
-@router.patch("/api/mission-control/vibes")
-async def edit_vibe(request: Request, payload: EditVibePayload) -> dict[str, object]:
-    """Upsert one directed vibe score."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    try:
-        row = runtime.vibes.edit(
-            "operator",
-            payload.store,
-            payload.world_id,
-            payload.source_peep_id,
-            payload.target_peep_id,
-            payload.value,
-        )
-    except ValueError as exc:
-        return _json_error(400, "vibes_rejected", str(exc))
-    return {"ok": True, "vibe": row}
-
-
-@router.delete("/api/mission-control/vibes")
-async def delete_vibe(
-    request: Request,
-    store: str,
-    source_peep_id: str,
-    target_peep_id: str,
-    world_id: str = "",
-) -> dict[str, object]:
-    """Delete one directed vibe score."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    try:
-        runtime.vibes.delete("operator", store, world_id, source_peep_id, target_peep_id)
-    except ValueError as exc:
-        return _json_error(400, "vibes_rejected", str(exc))
-    return {"ok": True}
-
-
-@router.get("/api/mission-control/users/{account_id}/destination")
-async def user_destination(request: Request, account_id: str) -> dict[str, object]:
-    """Show a player's saved destination and valid same-world replacements."""
-
-    _require_operator(request)
-    runtime = _runtime(request)
-    profile = runtime.profiles.get_user_profile(account_id)
-    if profile is None:
-        raise HTTPException(status_code=404, detail="Player profile not found.")
-    from server.mission_control.entry import _repair_candidates
-
-    saved_instance_id = profile.last_instance_id
-    record = runtime.registry.get(saved_instance_id) if saved_instance_id else None
-    retirement = runtime.retired.get(saved_instance_id)
-    successor = retirement.get("successor_instance_id") if retirement else None
-    candidates = _repair_candidates(
-        runtime,
-        request,
-        profile.last_world_id,
-        saved_instance_id=saved_instance_id,
-        successor_instance_id=successor if isinstance(successor, str) else None,
-    )
-    return {
-        "ok": True,
-        "world_id": profile.last_world_id,
-        "saved_instance_id": saved_instance_id,
-        "status": runtime.registry.snapshot(record)["status"] if record is not None else None,
-        "retired": retirement is not None,
-        "successor_instance_id": successor if isinstance(successor, str) else None,
-        "candidates": candidates,
-    }
-
-
-@router.post("/api/mission-control/users/{account_id}/destination")
-async def repair_user_destination(
-    request: Request,
-    account_id: str,
-    payload: RepairUserDestinationPayload,
-) -> dict[str, object]:
-    """Point one player's saved destination at another running same-world instance."""
-
-    runtime = _runtime(request)
-    session = _require_operator(request)
-    _enforce_post(request, session)
-    profile = runtime.profiles.get_user_profile(account_id)
-    if profile is None:
-        return _json_error(404, "profile_missing", "Player profile not found.")
-    record = runtime.registry.get(payload.instance_id)
-    if record is None:
-        return _json_error(404, "destination_missing", "Destination instance is not registered.")
-    if record.world_id != profile.last_world_id:
-        return _json_error(400, "destination_world_mismatch", "Destination must serve the player's saved world.")
-    from server.mission_control.entry import _validate_running_destination
-
-    try:
-        client_url = await _validate_running_destination(runtime, record)
-    except HTTPException as exc:
-        return _json_error(
-            exc.status_code,
-            str(getattr(exc, "code", "destination_invalid")),
-            str(exc.detail),
-        )
-    if urlsplit(client_url).hostname != request.url.hostname:
-        return _json_error(400, "destination_host_mismatch", "Destination must use the player entry hostname.")
-    runtime.profiles.remember_instance(account_id, record.instance_id)
-    runtime.audit.record(
-        "operator",
-        "user.destination",
-        target=account_id,
-        detail={"instance_id": record.instance_id, "world_id": record.world_id},
-    )
-    return {
-        "ok": True,
-        "instance_id": record.instance_id,
-        "world_id": record.world_id,
-        "client_url": client_url,
-    }
 
 
 # --- Audit --------------------------------------------------------------------

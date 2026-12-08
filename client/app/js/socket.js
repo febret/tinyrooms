@@ -158,7 +158,7 @@ export function createSocketClient({
       if (envelope.type === "session.replaced") {
         clearPending(envelope.message || "This session was replaced elsewhere.");
         onSessionReplaced?.(envelope);
-        manualDisconnect();
+        manualDisconnect({ silent: true });
         return;
       }
       if (envelope.type === "error") {
@@ -172,7 +172,7 @@ export function createSocketClient({
     };
   }
 
-  function manualDisconnect() {
+  function manualDisconnect({ silent = false } = {}) {
     manualClose = true;
     clearReconnectTimer();
     reconnectAttempt = 0;
@@ -186,7 +186,7 @@ export function createSocketClient({
       current.close();
     }
     clearPending("The room connection was replaced.");
-    status({ connected: false, status: "idle", message: "" });
+    if (!silent) status({ connected: false, status: "idle", message: "" });
   }
 
   return {

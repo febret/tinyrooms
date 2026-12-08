@@ -34,7 +34,7 @@
   function inventoryImage(cardId) {
     const inventory = TinyActivity.state?.room?.inventory || TinyActivity.state?.user?.inventory || [];
     const stack = inventory.find(item => item.definition?.id === cardId);
-    const url = stack?.definition?.image_url;
+    const url = stack?.definition?.imageUrl;
     return url ? TinyActivity.image(url) : "";
   }
 

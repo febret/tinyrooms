@@ -42,7 +42,6 @@ from server.services.lighting import (
     is_toggleable,
     prop_light_kind,
 )
-from server.services.npc_movement import NpcMove, resolve_npc_move
 from server.services.prop_actions import (
     exit_command as make_exit_command,
     merged_prop_actions,
@@ -50,8 +49,16 @@ from server.services.prop_actions import (
     surface_actions,
     visible_prop_actions,
 )
-from server.services.prop_lights import PropLightService
+from server.services.prop_runtime import PropRuntimeState
+from server.services.prop_serialization import (
+    active_effect as _active_effect_for,
+    active_state as _active_state_for,
+    effect_sets_payload as _effect_sets_for,
+    states_payload as _states_for,
+)
 from server.services.prop_surfaces import PropSurfaceService, surface_kind
+from server.services.room_npc import RoomNpcMixin
+from server.services.rooms_types import NpcMoveResult, NpcSummonResult
 from server.services.sprite_rooms import SpriteService
 from server.services.stats import StatsService
 from server.state.migrations import DatabaseHub
@@ -97,28 +104,8 @@ class WorldDeparture:
     behavior_results: list[object] = field(default_factory=list)
 
 
-@dataclass(frozen=True, slots=True)
-class NpcMoveResult:
-    """Outcome of moving an NPC peep between rooms."""
 
-    move: NpcMove
-    source_event: dict[str, object]
-    destination_event: dict[str, object]
-
-
-@dataclass(frozen=True, slots=True)
-class NpcSummonResult:
-    """Outcome of moving an NPC peep directly into a room."""
-
-    peep_id: str
-    label: str
-    source_room_id: str
-    destination_room_id: str
-    source_event: dict[str, object]
-    destination_event: dict[str, object]
-
-
-class RoomService:
+class RoomService(RoomNpcMixin):
     """Authoritative room state assembly and mutations."""
 
     def __init__(
@@ -136,15 +123,13 @@ class RoomService:
         environment: object | None = None,
         layout: object | None = None,
         ownership: object | None = None,
-        room_effects: object | None = None,
-        prop_states: object | None = None,
+        prop_runtime: PropRuntimeState | None = None,
         peep_states: NpcPeepStateRepository | None = None,
         sprites: SpriteService | None = None,
         surfaces: PropSurfaceService | None = None,
         powers: object | None = None,
         vibes: object | None = None,
         lighting: LightingService | None = None,
-        prop_lights: PropLightService | None = None,
         options: GameplayOptions = DEFAULT_GAMEPLAY_OPTIONS,
     ) -> None:
         self._hub = hub
@@ -163,14 +148,12 @@ class RoomService:
         self._environment = environment
         self._layout = layout
         self._ownership = ownership
-        self._room_effects = room_effects
-        self._prop_states = prop_states
+        self._prop_runtime = prop_runtime or PropRuntimeState()
         self._sprites = sprites or SpriteService(world, layout=layout)
         self._surfaces = surfaces
         self._powers = powers
         self._vibes = vibes
         self._lighting = lighting or LightingService(world)
-        self._prop_lights = prop_lights or PropLightService()
         constants = options.constants
         self._room_change_energy_cost = (
             constants.energy_cost_room_change if options.energy_enabled else 0
@@ -270,50 +253,16 @@ class RoomService:
         return prop
 
     def _states_payload(self, definition: PropDefinition) -> dict[str, str]:
-        return {
-            state_name: prop_model_url(self._world.id, definition, state_name) or ""
-            for state_name in definition.states
-        }
+        return _states_for(self._world, definition)
 
-    def _active_state(
-        self,
-        room_id: str,
-        prop_instance_id: str,
-        definition: PropDefinition,
-    ) -> str | None:
-        if not definition.states:
-            return None
-        active = definition.active_state
-        if self._prop_states is not None:
-            active = self._prop_states.state_for(room_id, prop_instance_id, active)
-        if active not in definition.states:
-            return definition.active_state
-        return active
+    def _active_state(self, room_id: str, prop_instance_id: str, definition: PropDefinition) -> str | None:
+        return _active_state_for(self._prop_runtime, room_id, prop_instance_id, definition)
 
     def _effect_sets_payload(self, definition: PropDefinition) -> dict[str, list[dict[str, object]]]:
-        return {
-            set_name: [
-                self._world.effects[effect_id].serialize()
-                for effect_id in effect_ids
-                if effect_id in self._world.effects
-            ]
-            for set_name, effect_ids in definition.effect_sets.items()
-        }
+        return _effect_sets_for(self._world, definition)
 
-    def _active_effect(
-        self,
-        room_id: str,
-        prop_instance_id: str,
-        definition: PropDefinition,
-    ) -> str | None:
-        if not definition.effect_sets:
-            return None
-        default = definition.active_effect
-        if self._room_effects is not None:
-            default = self._room_effects.active_for(room_id, prop_instance_id, default)
-        if default not in definition.effect_sets:
-            return definition.active_effect
-        return default
+    def _active_effect(self, room_id: str, prop_instance_id: str, definition: PropDefinition) -> str | None:
+        return _active_effect_for(self._prop_runtime, room_id, prop_instance_id, definition)
 
     def set_prop_state(
         self,
@@ -341,9 +290,7 @@ class RoomService:
             raise ValueError(f"{definition.label} has no states.")
         if state_name not in definition.states:
             raise ValueError(f"{definition.label} has no state '{state_name}'.")
-        if self._prop_states is None:
-            raise ValueError("Prop states are unavailable.")
-        self._prop_states.set(room_id, prop_instance_id, state_name)
+        self._prop_runtime.set_state(room_id, prop_instance_id, state_name)
         return {
             "type": "room.prop.updated",
             "room_id": room_id,
@@ -354,16 +301,6 @@ class RoomService:
                 "model_url": prop_model_url(self._world.id, definition, state_name),
             },
         }
-
-    def set_prop_active_state(
-        self,
-        room_id: str,
-        prop_instance_id: str,
-        state_name: str,
-    ) -> dict[str, object]:
-        """Switch a prop instance's mesh state (alias of :meth:`set_prop_state`)."""
-
-        return self.set_prop_state(room_id, prop_instance_id, state_name)
 
     def toggle_prop_light(self, room_id: str, prop_instance_id: str) -> dict[str, object]:
         """Toggle a light-fixture prop instance on or off at runtime."""
@@ -380,9 +317,7 @@ class RoomService:
         definition = self._world.props[instance.prop_id]
         if not is_toggleable(definition):
             raise ValueError(f"{definition.label} cannot be toggled.")
-        if self._prop_lights is None:
-            raise ValueError("Prop lights are unavailable.")
-        self._prop_lights.toggle(room_id, prop_instance_id, True)
+        self._prop_runtime.toggle(room_id, prop_instance_id, True)
         return {
             "type": "room.prop.updated",
             "room_id": room_id,
@@ -405,9 +340,7 @@ class RoomService:
             return None
         if kind == "window":
             return {"kind": "window", "on": True, "color": WINDOW_NIGHT_COLOR}
-        turned_on = True
-        if self._prop_lights is not None:
-            turned_on = self._prop_lights.is_on(room_id, prop.id, True)
+        turned_on = self._prop_runtime.is_on(room_id, prop.id, True)
         return {"kind": "fixture", "on": turned_on, "color": FIXTURE_LIGHT_COLOR}
 
     def set_prop_active_effect(
@@ -436,9 +369,7 @@ class RoomService:
             raise ValueError(f"{definition.label} has no effects.")
         if set_name not in definition.effect_sets:
             raise ValueError(f"{definition.label} has no effect set '{set_name}'.")
-        if self._room_effects is None:
-            raise ValueError("Prop effects are unavailable.")
-        self._room_effects.set(room_id, prop_instance_id, set_name)
+        self._prop_runtime.set_effect(room_id, prop_instance_id, set_name)
         return {
             "type": "room.prop.updated",
             "room_id": room_id,
@@ -630,162 +561,6 @@ class RoomService:
                 return current
         return peep.room_id
 
-    def _room_peeps(
-        self,
-        room_id: str,
-        *,
-        vibes_by_id: dict[str, dict[str, object]] | None = None,
-    ) -> list[dict[str, object]]:
-        return [
-            self.serialize_npc(
-                peep,
-                room_id,
-                vibes=(vibes_by_id or {}).get(peep.id),
-            )
-            for peep in self._npc_peeps_in(room_id)
-        ]
-
-    def serialize_npc(
-        self,
-        peep: PeepDefinition,
-        room_id: str | None = None,
-        *,
-        vibes: dict[str, object] | None = None,
-    ) -> dict[str, object]:
-        """Serialize an NPC definition with the actions available in its room."""
-
-        resolved_room_id = room_id if room_id is not None else self.peep_room(peep)
-        room = self._world.rooms.get(resolved_room_id)
-        quick_actions = self._visible_prop_actions(room, peep.actions) if room is not None else []
-        sprite_payload: dict[str, object] = {}
-        position = self._sprites.ensure_npc(peep.id, resolved_room_id)
-        if position is not None:
-            sprite_payload["sprite"] = {"position": list(position)}
-        payload: dict[str, object] = {
-            "id": peep.id,
-            "kind": "npc",
-            "label": peep.label,
-            "description": peep.description,
-            "room_id": resolved_room_id,
-            "image_url": f"/assets/world/{self._world.id}/peeps/{peep.image_name}",
-            "quick_actions": quick_actions,
-            "tags": list(peep.tags),
-            **sprite_payload,
-            **({"vibes": vibes} if vibes else {}),
-        }
-        for state in self._mod_states:
-            hook = getattr(state, "npc_payload", None)
-            if hook is None:
-                continue
-            try:
-                extra = hook(peep, resolved_room_id)
-            except Exception:
-                LOGGER.exception("room.mod_npc_payload_failed")
-                continue
-            if isinstance(extra, dict):
-                payload.update(extra)
-        return payload
-
-    async def move_npc(self, peep_id: str, exit_id: str) -> NpcMoveResult:
-        """Move an NPC through an authored exit and return its room events."""
-
-        peep = self._world.peeps.get(peep_id)
-        if peep is None:
-            raise ValueError("That peep does not exist.")
-        if self._peep_states is None:
-            raise ValueError("NPC movement is unavailable.")
-        source_room_id = self.peep_room(peep)
-        move = resolve_npc_move(self._world, peep, source_room_id, exit_id)
-        with self._hub.transaction() as connection:
-            self._peep_states.set_in_transaction(connection, peep_id, move.destination_room_id)
-        self._peep_states.record(peep_id, move.destination_room_id)
-        self._sprites.forget_npc(peep_id)
-        source_room = self._world.rooms[move.source_room_id]
-        return NpcMoveResult(
-            move=move,
-            source_event=peep_leave_event(
-                peep_id=peep.id,
-                label=peep.label,
-                room_id=move.source_room_id,
-                destination_room_id=move.destination_room_id,
-                direction=move.direction,
-            ),
-            destination_event=peep_enter_event(
-                peep_id=peep.id,
-                label=peep.label,
-                room_id=move.destination_room_id,
-                source_room_id=move.source_room_id,
-                source_room_label=source_room.label,
-                npc=self.describe_npc(peep.id, move.destination_room_id),
-            ),
-        )
-
-    async def summon_npc(self, peep_id: str, room_id: str) -> NpcSummonResult:
-        """Move an NPC directly into a room and return its room events."""
-
-        peep = self._world.peeps.get(peep_id)
-        if peep is None:
-            raise ValueError("That peep does not exist.")
-        if self._peep_states is None:
-            raise ValueError("NPC movement is unavailable.")
-        if room_id not in self._world.rooms:
-            raise ValueError("That room does not exist.")
-        source_room_id = self.peep_room(peep)
-        if source_room_id == room_id:
-            raise ValueError("That peep is already in that room.")
-        if self._dialogs is not None and self._dialogs.has_open_session(peep_id):
-            raise ValueError(f"{peep.label} is in conversation and cannot leave right now.")
-        source_room = self._world.rooms.get(source_room_id)
-        if source_room is None:
-            raise ValueError("That peep is not in a known room.")
-        with self._hub.transaction() as connection:
-            self._peep_states.set_in_transaction(connection, peep_id, room_id)
-        self._peep_states.record(peep_id, room_id)
-        self._sprites.forget_npc(peep_id)
-        return NpcSummonResult(
-            peep_id=peep.id,
-            label=peep.label,
-            source_room_id=source_room_id,
-            destination_room_id=room_id,
-            source_event=peep_leave_event(
-                peep_id=peep.id,
-                label=peep.label,
-                room_id=source_room_id,
-                destination_room_id=room_id,
-            ),
-            destination_event=peep_enter_event(
-                peep_id=peep.id,
-                label=peep.label,
-                room_id=room_id,
-                source_room_id=source_room_id,
-                source_room_label=source_room.label,
-                npc=self.describe_npc(peep.id, room_id),
-            ),
-        )
-
-    def _exit_direction(self, room: RoomDefinition, exit_definition: ExitDefinition) -> str | None:
-        """Return the grid direction for an in-world exit, when it is adjacent."""
-
-        if exit_definition.target_world_id is not None or not exit_definition.target_room_id:
-            return None
-        target = self._world.rooms.get(exit_definition.target_room_id)
-        if target is None:
-            return None
-        return direction_between(room.grid, target.grid)
-
-    def _serialize_exit(self, room: RoomDefinition, exit_definition: ExitDefinition) -> dict[str, object]:
-        return {
-            "id": exit_definition.id,
-            "label": exit_definition.label,
-            "target_room_id": exit_definition.target_room_id,
-            "target_world_id": exit_definition.target_world_id,
-            "direction": self._exit_direction(room, exit_definition),
-            "locked": exit_definition.locked,
-            "requires_card_id": exit_definition.requires_card_id,
-            "npc_barrier": exit_definition.npc_barrier,
-            "transition": exit_definition.transition,
-            "quick_action": {"label": exit_definition.label, "command": make_exit_command(exit_definition.id)},
-        }
 
     def _minimap_board(self, room: RoomDefinition) -> tuple[str, str, list[str]]:
         """Return the effective floor image, style, and palette for a minimap tile."""

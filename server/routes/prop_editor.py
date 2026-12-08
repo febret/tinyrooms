@@ -11,12 +11,12 @@ from pydantic import BaseModel, Field
 
 from server.content.common import ContentError
 from server.routes.common import (
+    serve_page,
     enforce_authenticated_post,
     get_runtime,
     require_admin_access,
     require_session,
 )
-from server.routes.world_editor import _serve_page
 from server.services.prop_editor import PropEditorNotFound, PropEditorValidationError
 
 
@@ -56,7 +56,7 @@ async def prop_editor_page(request: Request, requested_path: str = "") -> Respon
 
     runtime = get_runtime(request)
     require_admin_access(runtime, request, feature="prop-editor")
-    return _serve_page(runtime, _editor_root(runtime), requested_path)
+    return serve_page(runtime, _editor_root(runtime), requested_path)
 
 
 @router.get("/api/prop-editor/catalog")

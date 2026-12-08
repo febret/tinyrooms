@@ -1,0 +1,2043 @@
+{
+  "schemaVersion": 1,
+  "name": "default",
+  "sizeMetric": "loc",
+  "layoutAlgorithm": "radial",
+  "componentGroupingEnabled": false,
+  "pinnedGroupOverrides": {},
+  "expandedDirs": [
+    ""
+  ],
+  "nodes": {
+    "comp:server/commands/activity_launch.py::server/commands/activity_launch.py": {
+      "x": 708,
+      "y": 230,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/admin.py": {
+      "x": 890,
+      "y": -45,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/context.py": {
+      "x": 360,
+      "y": 254,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/core.py": {
+      "x": 170,
+      "y": -805,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/cutscenes.py": {
+      "x": 1018,
+      "y": -417,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/gameplay.py": {
+      "x": 18,
+      "y": 490,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/outcomes.py": {
+      "x": 351,
+      "y": -42,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/parser.py": {
+      "x": 1558,
+      "y": -456,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/registry.py": {
+      "x": 59,
+      "y": -94,
+      "pinned": true
+    },
+    "comp:server/commands/activity_launch.py::server/commands/travel.py": {
+      "x": -214,
+      "y": -13,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/actions.py": {
+      "x": -356,
+      "y": 3925,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/activities.py": {
+      "x": 1178,
+      "y": 1364,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/activity_results.py": {
+      "x": 653,
+      "y": 12
+    },
+    "comp:server/services/actions.py::server/services/audit.py": {
+      "x": 4373,
+      "y": 456,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/cards.py": {
+      "x": -677,
+      "y": 1844,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/containers.py": {
+      "x": -710,
+      "y": 1408,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/crafting.py": {
+      "x": -1023,
+      "y": 3161,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/cross_world.py": {
+      "x": 3459,
+      "y": 749,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/cutscenes.py": {
+      "x": -1425,
+      "y": 2088,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/dialogs.py": {
+      "x": -1191,
+      "y": 1684,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/dispensers.py": {
+      "x": -1182,
+      "y": 2539,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/dynamic_cards.py": {
+      "x": 1056,
+      "y": 3925,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/environment.py": {
+      "x": 952,
+      "y": 12
+    },
+    "comp:server/services/actions.py::server/services/friends.py": {
+      "x": 1253,
+      "y": 12
+    },
+    "comp:server/services/actions.py::server/services/guest_invites.py": {
+      "x": -200,
+      "y": 1414,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/inventory.py": {
+      "x": -723,
+      "y": 3577,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/lighting.py": {
+      "x": 619,
+      "y": 1140,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/memories.py": {
+      "x": 1591,
+      "y": 12
+    },
+    "comp:server/services/actions.py::server/services/ownership.py": {
+      "x": 180,
+      "y": 12
+    },
+    "comp:server/services/actions.py::server/services/peep_collection.py": {
+      "x": 1635,
+      "y": 3114,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/phone_messages.py": {
+      "x": -8,
+      "y": 258,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/powers.py": {
+      "x": 3973,
+      "y": 764,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/pricing.py": {
+      "x": -205,
+      "y": 2848,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/progression.py": {
+      "x": 1371,
+      "y": 2662,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/prop_actions.py": {
+      "x": 868,
+      "y": 2243,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/prop_editor.py": {
+      "x": 4386,
+      "y": 819,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/prop_shop.py": {
+      "x": 390,
+      "y": 12
+    },
+    "comp:server/services/actions.py::server/services/prop_surfaces.py": {
+      "x": 1205,
+      "y": 1885,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/rooms.py": {
+      "x": 324,
+      "y": 1505,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/shop.py": {
+      "x": -1300,
+      "y": 1197,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/sprite_rooms.py": {
+      "x": 212,
+      "y": 1152,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/stats.py": {
+      "x": 521,
+      "y": 2779,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/stickers.py": {
+      "x": -1098,
+      "y": 868,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/tasks.py": {
+      "x": 560,
+      "y": 281,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/titles.py": {
+      "x": 1292,
+      "y": 359,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/vibes.py": {
+      "x": 1751,
+      "y": 3536,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/whiteboard_images.py": {
+      "x": 1309,
+      "y": 2326,
+      "pinned": true
+    },
+    "comp:server/services/actions.py::server/services/world_editor.py": {
+      "x": 4154,
+      "y": 12
+    },
+    "dir:client": {
+      "x": -33,
+      "y": 240,
+      "pinned": true
+    },
+    "dir:client/activities/crafting::client/activities/crafting/crafting.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/activities/shop::client/activities/shop/shop.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/activities/sticker-designer::client/activities/sticker-designer/composer.js": {
+      "x": 506,
+      "y": 251,
+      "pinned": true
+    },
+    "dir:client/activities/sticker-designer::client/activities/sticker-designer/parts.js": {
+      "x": 794,
+      "y": 12
+    },
+    "dir:client/activities/sticker-designer::client/activities/sticker-designer/sticker-designer.js": {
+      "x": 12,
+      "y": 27
+    },
+    "dir:client/activities::client/activities/shared.js": {
+      "x": 12,
+      "y": 184
+    },
+    "dir:client/activities::dir:client/activities/crafting": {
+      "x": 222,
+      "y": 12
+    },
+    "dir:client/activities::dir:client/activities/dev-sample": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/activities::dir:client/activities/lazor-rush": {
+      "x": 222,
+      "y": 12
+    },
+    "dir:client/activities::dir:client/activities/shop": {
+      "x": 673,
+      "y": 12
+    },
+    "dir:client/activities::dir:client/activities/sticker-designer": {
+      "x": 12,
+      "y": 195
+    },
+    "dir:client/activities::dir:client/activities/whiteboard": {
+      "x": 358,
+      "y": 195
+    },
+    "dir:client/app/js::client/app/js/activities.js": {
+      "x": 1132,
+      "y": 332,
+      "pinned": true
+    },
+    "dir:client/app/js::client/app/js/activity-result-payload.js": {
+      "x": 1424,
+      "y": 5572
+    },
+    "dir:client/app/js::client/app/js/api.js": {
+      "x": 2126,
+      "y": 6060
+    },
+    "dir:client/app/js::client/app/js/audio.js": {
+      "x": 2145,
+      "y": 215
+    },
+    "dir:client/app/js::client/app/js/autocomplete.js": {
+      "x": 2098,
+      "y": 5408
+    },
+    "dir:client/app/js::client/app/js/base-path.js": {
+      "x": 6035,
+      "y": 301
+    },
+    "dir:client/app/js::client/app/js/boot-guard.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/app/js::client/app/js/chat-history.js": {
+      "x": 1424,
+      "y": 5186
+    },
+    "dir:client/app/js::client/app/js/coin-effects.js": {
+      "x": 2659,
+      "y": 2234
+    },
+    "dir:client/app/js::client/app/js/commands.js": {
+      "x": 2659,
+      "y": 4688
+    },
+    "dir:client/app/js::client/app/js/container-panel.js": {
+      "x": 2941,
+      "y": 4446
+    },
+    "dir:client/app/js::client/app/js/decals.js": {
+      "x": 4915,
+      "y": 3468
+    },
+    "dir:client/app/js::client/app/js/dialogs.js": {
+      "x": 2879,
+      "y": 5310
+    },
+    "dir:client/app/js::client/app/js/drop-targeting.js": {
+      "x": 2230,
+      "y": 5016
+    },
+    "dir:client/app/js::client/app/js/editor-actions.js": {
+      "x": 3617,
+      "y": 4202
+    },
+    "dir:client/app/js::client/app/js/eligibility.js": {
+      "x": 3449,
+      "y": 1123
+    },
+    "dir:client/app/js::client/app/js/emote-chrome.js": {
+      "x": 1424,
+      "y": 4311
+    },
+    "dir:client/app/js::client/app/js/exit-props.js": {
+      "x": 5503,
+      "y": 1805
+    },
+    "dir:client/app/js::client/app/js/fullscreen.js": {
+      "x": 1424,
+      "y": 4061
+    },
+    "dir:client/app/js::client/app/js/inert.js": {
+      "x": 4915,
+      "y": 4393
+    },
+    "dir:client/app/js::client/app/js/inventory-state.js": {
+      "x": 4185,
+      "y": 2551
+    },
+    "dir:client/app/js::client/app/js/journal-stickers.js": {
+      "x": 5039,
+      "y": 3949
+    },
+    "dir:client/app/js::client/app/js/journal.js": {
+      "x": 5025,
+      "y": 3730
+    },
+    "dir:client/app/js::client/app/js/look-preview.js": {
+      "x": 2296,
+      "y": 1709
+    },
+    "dir:client/app/js::client/app/js/macros.js": {
+      "x": 4185,
+      "y": 1123
+    },
+    "dir:client/app/js::client/app/js/minimap.js": {
+      "x": 3712,
+      "y": 1837
+    },
+    "dir:client/app/js::client/app/js/normalize.js": {
+      "x": 3449,
+      "y": 663
+    },
+    "dir:client/app/js::client/app/js/phone-actions.js": {
+      "x": 2230,
+      "y": 4697
+    },
+    "dir:client/app/js::client/app/js/phone-goto.js": {
+      "x": 4185,
+      "y": 4185
+    },
+    "dir:client/app/js::client/app/js/phone-invite.js": {
+      "x": 1424,
+      "y": 5073
+    },
+    "dir:client/app/js::client/app/js/phone-music.js": {
+      "x": 4284,
+      "y": 1256
+    },
+    "dir:client/app/js::client/app/js/power-glow.js": {
+      "x": 4915,
+      "y": 4874
+    },
+    "dir:client/app/js::client/app/js/preferences.js": {
+      "x": 4915,
+      "y": 1050
+    },
+    "dir:client/app/js::client/app/js/presentation.js": {
+      "x": 5503,
+      "y": 4108
+    },
+    "dir:client/app/js::client/app/js/qr-code.js": {
+      "x": 4185,
+      "y": 3304
+    },
+    "dir:client/app/js::client/app/js/room-picker.js": {
+      "x": 2192,
+      "y": 4055
+    },
+    "dir:client/app/js::client/app/js/sell.js": {
+      "x": 2305,
+      "y": 2260
+    },
+    "dir:client/app/js::client/app/js/sign-dialog.js": {
+      "x": 3667,
+      "y": 5661
+    },
+    "dir:client/app/js::client/app/js/socket.js": {
+      "x": 1062,
+      "y": -6,
+      "pinned": true
+    },
+    "dir:client/app/js::client/app/js/state-events.js": {
+      "x": 2561,
+      "y": 828
+    },
+    "dir:client/app/js::client/app/js/state.js": {
+      "x": 1891,
+      "y": 814
+    },
+    "dir:client/app/js::client/app/js/status-button.js": {
+      "x": 2890,
+      "y": 5096
+    },
+    "dir:client/app/js::client/app/js/surface-canvas.js": {
+      "x": 5504,
+      "y": 1317
+    },
+    "dir:client/app/js::client/app/js/surface-props.js": {
+      "x": 5084,
+      "y": 1261
+    },
+    "dir:client/app/js::client/app/js/targeting.js": {
+      "x": 879,
+      "y": 1578,
+      "pinned": true
+    },
+    "dir:client/app/js::client/app/js/text-props.js": {
+      "x": 1294,
+      "y": 2550,
+      "pinned": true
+    },
+    "dir:client/app/js::client/app/js/toolbar-animation.js": {
+      "x": 2659,
+      "y": 3100
+    },
+    "dir:client/app/js::client/app/js/top-bar.js": {
+      "x": 4539,
+      "y": 2172
+    },
+    "dir:client/app/js::client/app/js/ui-icons.js": {
+      "x": 5010,
+      "y": 3285
+    },
+    "dir:client/app/js::client/app/js/ui-inventory.js": {
+      "x": 1689,
+      "y": 4874
+    },
+    "dir:client/app/js::client/app/js/ui-panels.js": {
+      "x": 3678,
+      "y": 5841
+    },
+    "dir:client/app/js::client/app/js/ui-sounds.js": {
+      "x": 1658,
+      "y": 312
+    },
+    "dir:client/app/js::client/app/js/ui.js": {
+      "x": 71,
+      "y": 384,
+      "pinned": true
+    },
+    "dir:client/app/js::client/app/js/viewer-stage.js": {
+      "x": 3574,
+      "y": 2756
+    },
+    "dir:client/app/js::client/app/js/voice.js": {
+      "x": 1141,
+      "y": 1074,
+      "pinned": true
+    },
+    "dir:client/app/js::client/app/js/wall-props.js": {
+      "x": 5514,
+      "y": 1563
+    },
+    "dir:client/app/js::client/app/js/whiteboard-frame.js": {
+      "x": 6035,
+      "y": 12
+    },
+    "dir:client/app/js::dir:client/app/js/board": {
+      "x": -119,
+      "y": 1159,
+      "pinned": true
+    },
+    "dir:client/app/js::dir:client/app/js/cards": {
+      "x": 533,
+      "y": 3832,
+      "pinned": true
+    },
+    "dir:client/app/js::dir:client/app/js/cutscenes": {
+      "x": -471,
+      "y": 146,
+      "pinned": true
+    },
+    "dir:client/app/js::dir:client/app/js/editing": {
+      "x": 4915,
+      "y": 2945
+    },
+    "dir:client/app/js::dir:client/app/js/peeps": {
+      "x": 652,
+      "y": -1,
+      "pinned": true
+    },
+    "dir:client/app/js::dir:client/app/js/props": {
+      "x": 2940,
+      "y": 2436
+    },
+    "dir:client/app/js::dir:client/app/js/views": {
+      "x": 3539,
+      "y": 3274
+    },
+    "dir:client/app::dir:client/app/js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/mission-control/js::client/mission-control/js/api.js": {
+      "x": 623,
+      "y": 421
+    },
+    "dir:client/mission-control/js::client/mission-control/js/entry.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/mission-control/js::client/mission-control/js/server-manager.js": {
+      "x": 12,
+      "y": 286
+    },
+    "dir:client/mission-control::dir:client/mission-control/js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/prop-editor/js::client/prop-editor/js/api.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/prop-editor/js::client/prop-editor/js/util.js": {
+      "x": 12,
+      "y": 124
+    },
+    "dir:client/prop-editor::dir:client/prop-editor/js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/shared::client/shared/tool-api.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/shared::client/shared/tool-ui.js": {
+      "x": 12,
+      "y": 129
+    },
+    "dir:client/world-editor/js/panels::client/world-editor/js/panels/rooms.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client/world-editor/js::client/world-editor/js/api.js": {
+      "x": 969,
+      "y": 12
+    },
+    "dir:client/world-editor/js::client/world-editor/js/app.js": {
+      "x": -68,
+      "y": 275,
+      "pinned": true
+    },
+    "dir:client/world-editor/js::client/world-editor/js/board-view.js": {
+      "x": 969,
+      "y": 418
+    },
+    "dir:client/world-editor/js::client/world-editor/js/card-selector.js": {
+      "x": 1092,
+      "y": 1564
+    },
+    "dir:client/world-editor/js::client/world-editor/js/graph-model.js": {
+      "x": 1548,
+      "y": 1858
+    },
+    "dir:client/world-editor/js::client/world-editor/js/graph-view.js": {
+      "x": 1098,
+      "y": 1782
+    },
+    "dir:client/world-editor/js::client/world-editor/js/grid-map-model.js": {
+      "x": 1548,
+      "y": 492
+    },
+    "dir:client/world-editor/js::client/world-editor/js/grid-map-view.js": {
+      "x": 969,
+      "y": 595
+    },
+    "dir:client/world-editor/js::client/world-editor/js/panel-splitter.js": {
+      "x": 969,
+      "y": 991
+    },
+    "dir:client/world-editor/js::client/world-editor/js/room-editor.js": {
+      "x": 969,
+      "y": 160
+    },
+    "dir:client/world-editor/js::client/world-editor/js/store.js": {
+      "x": 969,
+      "y": 1324
+    },
+    "dir:client/world-editor/js::client/world-editor/js/util.js": {
+      "x": 988,
+      "y": 579,
+      "pinned": true
+    },
+    "dir:client/world-editor/js::dir:client/world-editor/js/panels": {
+      "x": 725,
+      "y": 1026,
+      "pinned": true
+    },
+    "dir:client/world-editor::dir:client/world-editor/js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client::dir:client/activities": {
+      "x": 682,
+      "y": 502,
+      "pinned": true
+    },
+    "dir:client::dir:client/app": {
+      "x": 1574,
+      "y": -30,
+      "pinned": true
+    },
+    "dir:client::dir:client/asset-bakery": {
+      "x": 551,
+      "y": 12
+    },
+    "dir:client::dir:client/card-database": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:client::dir:client/cutscene-catalog": {
+      "x": 222,
+      "y": 12
+    },
+    "dir:client::dir:client/mission-control": {
+      "x": 852,
+      "y": -434,
+      "pinned": true
+    },
+    "dir:client::dir:client/prop-editor": {
+      "x": 1938,
+      "y": 1036,
+      "pinned": true
+    },
+    "dir:client::dir:client/shared": {
+      "x": 585,
+      "y": 1237,
+      "pinned": true
+    },
+    "dir:client::dir:client/world-editor": {
+      "x": -211,
+      "y": 303,
+      "pinned": true
+    },
+    "dir:data": {
+      "x": 587,
+      "y": 12
+    },
+    "dir:mods": {
+      "x": 12,
+      "y": -86,
+      "pinned": true
+    },
+    "dir:mods/core-boards/boards::mods/core-boards/boards/galaxy-vortex.js": {
+      "x": 211,
+      "y": 487
+    },
+    "dir:mods/core-boards/boards::mods/core-boards/boards/shared.js": {
+      "x": 700,
+      "y": 191
+    },
+    "dir:mods/core-boards/boards::mods/core-boards/boards/splat-gallery.js": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:mods::dir:mods/core-boards": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server": {
+      "x": 1398,
+      "y": 531,
+      "pinned": true
+    },
+    "dir:server/behaviors::server/behaviors/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/behaviors::server/behaviors/activity_ticker.py": {
+      "x": 12,
+      "y": 297
+    },
+    "dir:server/behaviors::server/behaviors/builtin.py": {
+      "x": 2095,
+      "y": 1177
+    },
+    "dir:server/behaviors::server/behaviors/builtin_handlers.py": {
+      "x": 1758,
+      "y": 155
+    },
+    "dir:server/behaviors::server/behaviors/builtin_recipe_book.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/behaviors::server/behaviors/builtin_toilet.py": {
+      "x": 348,
+      "y": 12
+    },
+    "dir:server/behaviors::server/behaviors/builtin_washing_station.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server/behaviors::server/behaviors/context.py": {
+      "x": 978,
+      "y": 991,
+      "pinned": true
+    },
+    "dir:server/behaviors::server/behaviors/cooldown.py": {
+      "x": 606,
+      "y": 27
+    },
+    "dir:server/behaviors::server/behaviors/dispatcher.py": {
+      "x": 342,
+      "y": 354
+    },
+    "dir:server/behaviors::server/behaviors/events.py": {
+      "x": 2636,
+      "y": 849
+    },
+    "dir:server/behaviors::server/behaviors/intents.py": {
+      "x": 1048,
+      "y": -191,
+      "pinned": true
+    },
+    "dir:server/behaviors::server/behaviors/loader.py": {
+      "x": 1182,
+      "y": 125
+    },
+    "dir:server/behaviors::server/behaviors/options.py": {
+      "x": 1837,
+      "y": 1234
+    },
+    "dir:server/behaviors::server/behaviors/sprite_actions.py": {
+      "x": 1758,
+      "y": 537
+    },
+    "dir:server/behaviors::server/behaviors/ticker.py": {
+      "x": 12,
+      "y": 461
+    },
+    "dir:server/commands::server/commands/context.py": {
+      "x": 1264,
+      "y": 23
+    },
+    "dir:server/commands::server/commands/core.py": {
+      "x": 12,
+      "y": 120
+    },
+    "dir:server/commands::server/commands/helpers.py": {
+      "x": 1264,
+      "y": 156
+    },
+    "dir:server/commands::server/commands/outcomes.py": {
+      "x": 1522,
+      "y": 137
+    },
+    "dir:server/commands::server/commands/prop_shop.py": {
+      "x": 923,
+      "y": 207
+    },
+    "dir:server/commands::server/commands/props.py": {
+      "x": 774,
+      "y": 376
+    },
+    "dir:server/commands::server/commands/surfaces.py": {
+      "x": 929,
+      "y": 94
+    },
+    "dir:server/content::server/content/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/content::server/content/activities.py": {
+      "x": 2167,
+      "y": 355
+    },
+    "dir:server/content::server/content/bundle.py": {
+      "x": 12,
+      "y": 335
+    },
+    "dir:server/content::server/content/cards.py": {
+      "x": 989,
+      "y": 165,
+      "pinned": true
+    },
+    "dir:server/content::server/content/common.py": {
+      "x": 3424,
+      "y": 758,
+      "pinned": true
+    },
+    "dir:server/content::server/content/conditions.py": {
+      "x": 2804,
+      "y": 272
+    },
+    "dir:server/content::server/content/cutscenes.py": {
+      "x": 2127,
+      "y": 947
+    },
+    "dir:server/content::server/content/draft.py": {
+      "x": 1398,
+      "y": 2493,
+      "pinned": true
+    },
+    "dir:server/content::server/content/exit_props.py": {
+      "x": 2229,
+      "y": 1946,
+      "pinned": true
+    },
+    "dir:server/content::server/content/fx.py": {
+      "x": 431,
+      "y": 1309,
+      "pinned": true
+    },
+    "dir:server/content::server/content/gameplay.py": {
+      "x": 311,
+      "y": 677
+    },
+    "dir:server/content::server/content/levels.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/content::server/content/lighting.py": {
+      "x": 1219,
+      "y": 2131,
+      "pinned": true
+    },
+    "dir:server/content::server/content/music.py": {
+      "x": 348,
+      "y": 12
+    },
+    "dir:server/content::server/content/prop_assets.py": {
+      "x": 348,
+      "y": 12
+    },
+    "dir:server/content::server/content/prop_definitions.py": {
+      "x": 328,
+      "y": 1514,
+      "pinned": true
+    },
+    "dir:server/content::server/content/recipes.py": {
+      "x": 1645,
+      "y": 79,
+      "pinned": true
+    },
+    "dir:server/content::server/content/room_activities.py": {
+      "x": 2214,
+      "y": 1715
+    },
+    "dir:server/content::server/content/room_environment.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server/content::server/content/room_grid.py": {
+      "x": 1940,
+      "y": 2530,
+      "pinned": true
+    },
+    "dir:server/content::server/content/sounds.py": {
+      "x": 2743,
+      "y": 1249,
+      "pinned": true
+    },
+    "dir:server/content::server/content/staging.py": {
+      "x": 516,
+      "y": 12
+    },
+    "dir:server/content::server/content/surface_props.py": {
+      "x": 674,
+      "y": 1032,
+      "pinned": true
+    },
+    "dir:server/content::server/content/tasks.py": {
+      "x": 2183,
+      "y": 1291
+    },
+    "dir:server/content::server/content/text_props.py": {
+      "x": 1166,
+      "y": 2378,
+      "pinned": true
+    },
+    "dir:server/content::server/content/titles.py": {
+      "x": 2813,
+      "y": 58
+    },
+    "dir:server/content::server/content/wall_props.py": {
+      "x": 2139,
+      "y": 2248,
+      "pinned": true
+    },
+    "dir:server/content::server/content/worlds.py": {
+      "x": -501,
+      "y": 984,
+      "pinned": true
+    },
+    "dir:server/game::server/game/activity_arena.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/game::server/game/state.py": {
+      "x": 12,
+      "y": 173
+    },
+    "dir:server/mission_control::server/mission_control/app.py": {
+      "x": 275,
+      "y": 110
+    },
+    "dir:server/mission_control::server/mission_control/config.py": {
+      "x": 2239,
+      "y": 1518
+    },
+    "dir:server/mission_control::server/mission_control/destinations.py": {
+      "x": 1590,
+      "y": 301
+    },
+    "dir:server/mission_control::server/mission_control/entry.py": {
+      "x": 789,
+      "y": 581
+    },
+    "dir:server/mission_control::server/mission_control/http_helpers.py": {
+      "x": 1456,
+      "y": 819
+    },
+    "dir:server/mission_control::server/mission_control/registry.py": {
+      "x": 2239,
+      "y": 636
+    },
+    "dir:server/mission_control::server/mission_control/retired.py": {
+      "x": 1707,
+      "y": 985
+    },
+    "dir:server/mission_control::server/mission_control/routes.py": {
+      "x": 734,
+      "y": 1059
+    },
+    "dir:server/mission_control::server/mission_control/routes_users.py": {
+      "x": 923,
+      "y": 286
+    },
+    "dir:server/mission_control::server/mission_control/sticker_migration.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/mission_control::server/mission_control/supervisor.py": {
+      "x": 1456,
+      "y": 1291
+    },
+    "dir:server/mission_control::server/mission_control/vibes.py": {
+      "x": 866,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/activity_bridge.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/asset_bakery.py": {
+      "x": 12,
+      "y": 258
+    },
+    "dir:server/routes::server/routes/card_database.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/chiptune.py": {
+      "x": -292,
+      "y": 187,
+      "pinned": true
+    },
+    "dir:server/routes::server/routes/common.py": {
+      "x": -1,
+      "y": 509,
+      "pinned": true
+    },
+    "dir:server/routes::server/routes/cutscene_catalog.py": {
+      "x": 12,
+      "y": 537
+    },
+    "dir:server/routes::server/routes/cutscenes.py": {
+      "x": 1002,
+      "y": 333
+    },
+    "dir:server/routes::server/routes/guest_invites.py": {
+      "x": 623,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/html_pages.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/prop_editor.py": {
+      "x": 348,
+      "y": 12
+    },
+    "dir:server/routes::server/routes/room_layout.py": {
+      "x": 966,
+      "y": 814
+    },
+    "dir:server/routes::server/routes/static_files.py": {
+      "x": 743,
+      "y": 258
+    },
+    "dir:server/routes::server/routes/surfaces.py": {
+      "x": 984,
+      "y": 1597
+    },
+    "dir:server/routes::server/routes/world_editor.py": {
+      "x": -290,
+      "y": 826,
+      "pinned": true
+    },
+    "dir:server/services::server/services/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/services::server/services/actions.py": {
+      "x": 770,
+      "y": 3660
+    },
+    "dir:server/services::server/services/activities.py": {
+      "x": 1392,
+      "y": 3091
+    },
+    "dir:server/services::server/services/activity_results.py": {
+      "x": 603,
+      "y": 12
+    },
+    "dir:server/services::server/services/asset_bakery.py": {
+      "x": 1846,
+      "y": 12
+    },
+    "dir:server/services::server/services/asset_postprocess.py": {
+      "x": 5055,
+      "y": 1216
+    },
+    "dir:server/services::server/services/audit.py": {
+      "x": 5055,
+      "y": 474
+    },
+    "dir:server/services::server/services/card_database.py": {
+      "x": 902,
+      "y": 12
+    },
+    "dir:server/services::server/services/cards.py": {
+      "x": 802,
+      "y": 786
+    },
+    "dir:server/services::server/services/chiptune_stars.py": {
+      "x": 1038,
+      "y": 12
+    },
+    "dir:server/services::server/services/containers.py": {
+      "x": 378,
+      "y": 1033
+    },
+    "dir:server/services::server/services/crafting.py": {
+      "x": 326,
+      "y": 477
+    },
+    "dir:server/services::server/services/cross_world.py": {
+      "x": 1480,
+      "y": 12
+    },
+    "dir:server/services::server/services/cutscenes.py": {
+      "x": 730,
+      "y": 4905
+    },
+    "dir:server/services::server/services/dialogs.py": {
+      "x": 791,
+      "y": 3979
+    },
+    "dir:server/services::server/services/dispensers.py": {
+      "x": 445,
+      "y": 798
+    },
+    "dir:server/services::server/services/dynamic_cards.py": {
+      "x": 1365,
+      "y": 846
+    },
+    "dir:server/services::server/services/environment.py": {
+      "x": 1392,
+      "y": 1687
+    },
+    "dir:server/services::server/services/friends.py": {
+      "x": 1202,
+      "y": 12
+    },
+    "dir:server/services::server/services/guest_invites.py": {
+      "x": 33,
+      "y": 2406
+    },
+    "dir:server/services::server/services/inventory.py": {
+      "x": 777,
+      "y": 5289
+    },
+    "dir:server/services::server/services/lighting.py": {
+      "x": 1392,
+      "y": 2502
+    },
+    "dir:server/services::server/services/memories.py": {
+      "x": 1540,
+      "y": 12
+    },
+    "dir:server/services::server/services/npc_movement.py": {
+      "x": 852,
+      "y": 12
+    },
+    "dir:server/services::server/services/ownership.py": {
+      "x": 1392,
+      "y": 1946
+    },
+    "dir:server/services::server/services/peep_collection.py": {
+      "x": 12,
+      "y": 5585
+    },
+    "dir:server/services::server/services/phone_messages.py": {
+      "x": 2341,
+      "y": 12
+    },
+    "dir:server/services::server/services/powers.py": {
+      "x": 4514,
+      "y": 754
+    },
+    "dir:server/services::server/services/pricing.py": {
+      "x": 2016,
+      "y": 4146
+    },
+    "dir:server/services::server/services/progression.py": {
+      "x": 722,
+      "y": 5537
+    },
+    "dir:server/services::server/services/prop_actions.py": {
+      "x": 1392,
+      "y": 2726
+    },
+    "dir:server/services::server/services/prop_editor.py": {
+      "x": 4492,
+      "y": 370
+    },
+    "dir:server/services::server/services/prop_lights.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/services::server/services/prop_lookup.py": {
+      "x": 802,
+      "y": 542
+    },
+    "dir:server/services::server/services/prop_runtime.py": {
+      "x": 802,
+      "y": 1464
+    },
+    "dir:server/services::server/services/prop_serialization.py": {
+      "x": 1365,
+      "y": 1806
+    },
+    "dir:server/services::server/services/prop_shop.py": {
+      "x": 912,
+      "y": 2207
+    },
+    "dir:server/services::server/services/prop_states.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server/services::server/services/prop_surfaces.py": {
+      "x": 802,
+      "y": 1853
+    },
+    "dir:server/services::server/services/room_effects.py": {
+      "x": 348,
+      "y": 12
+    },
+    "dir:server/services::server/services/room_layout.py": {
+      "x": 99,
+      "y": 1909
+    },
+    "dir:server/services::server/services/room_npc.py": {
+      "x": 893,
+      "y": 1635
+    },
+    "dir:server/services::server/services/rooms.py": {
+      "x": 12,
+      "y": 1316
+    },
+    "dir:server/services::server/services/rooms_types.py": {
+      "x": 1365,
+      "y": 1405
+    },
+    "dir:server/services::server/services/rtc.py": {
+      "x": 1258,
+      "y": 12
+    },
+    "dir:server/services::server/services/shop.py": {
+      "x": 783,
+      "y": 4560
+    },
+    "dir:server/services::server/services/sprite_rooms.py": {
+      "x": 1392,
+      "y": 3535
+    },
+    "dir:server/services::server/services/stats.py": {
+      "x": 1392,
+      "y": 5243
+    },
+    "dir:server/services::server/services/stickers.py": {
+      "x": 1392,
+      "y": 4659
+    },
+    "dir:server/services::server/services/task_feedback.py": {
+      "x": 516,
+      "y": 12
+    },
+    "dir:server/services::server/services/tasks.py": {
+      "x": 2464,
+      "y": 12
+    },
+    "dir:server/services::server/services/titles.py": {
+      "x": 3521,
+      "y": 166
+    },
+    "dir:server/services::server/services/transient_maps.py": {
+      "x": 684,
+      "y": 12
+    },
+    "dir:server/services::server/services/vibes.py": {
+      "x": 887,
+      "y": 1170
+    },
+    "dir:server/services::server/services/whiteboard_images.py": {
+      "x": 2016,
+      "y": 2222
+    },
+    "dir:server/services::server/services/world_editor.py": {
+      "x": 4529,
+      "y": 12
+    },
+    "dir:server/services::server/services/world_reconcile.py": {
+      "x": 5055,
+      "y": 41
+    },
+    "dir:server/state::server/state/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server/state::server/state/connection.py": {
+      "x": 761,
+      "y": 12
+    },
+    "dir:server/state::server/state/encountered_peeps_schema.py": {
+      "x": 1644,
+      "y": 420
+    },
+    "dir:server/state::server/state/migrations.py": {
+      "x": 913,
+      "y": 240,
+      "pinned": true
+    },
+    "dir:server/state::server/state/npc_peep_states.py": {
+      "x": 400,
+      "y": 682,
+      "pinned": true
+    },
+    "dir:server/state::server/state/phone_messages_schema.py": {
+      "x": 1644,
+      "y": 604
+    },
+    "dir:server/state::server/state/schema.py": {
+      "x": 761,
+      "y": 176
+    },
+    "dir:server/state::server/state/vibes.py": {
+      "x": 338,
+      "y": 459,
+      "pinned": true
+    },
+    "dir:server/state::server/state/world_state.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server::comp:server/accounts.py": {
+      "x": -1210,
+      "y": -1081,
+      "pinned": true
+    },
+    "dir:server::comp:server/behaviors/builtin.py": {
+      "x": -2076,
+      "y": -988,
+      "pinned": true
+    },
+    "dir:server::comp:server/commands/activity_launch.py": {
+      "x": -2944,
+      "y": -772,
+      "pinned": true
+    },
+    "dir:server::comp:server/content/activities.py": {
+      "x": 491,
+      "y": -347,
+      "pinned": true
+    },
+    "dir:server::comp:server/mission_control/audit.py": {
+      "x": 71,
+      "y": -1324,
+      "pinned": true
+    },
+    "dir:server::comp:server/routes/common.py": {
+      "x": 712,
+      "y": -1099,
+      "pinned": true
+    },
+    "dir:server::comp:server/services/actions.py": {
+      "x": 1166,
+      "y": -775,
+      "pinned": true
+    },
+    "dir:server::dir:server/behaviors": {
+      "x": -2268,
+      "y": 570,
+      "pinned": true
+    },
+    "dir:server::dir:server/commands": {
+      "x": -1432,
+      "y": 73,
+      "pinned": true
+    },
+    "dir:server::dir:server/content": {
+      "x": 481,
+      "y": -358,
+      "pinned": true
+    },
+    "dir:server::dir:server/game": {
+      "x": -1081,
+      "y": 467,
+      "pinned": true
+    },
+    "dir:server::dir:server/mission_control": {
+      "x": -950,
+      "y": 1536,
+      "pinned": true
+    },
+    "dir:server::dir:server/routes": {
+      "x": 183,
+      "y": 985,
+      "pinned": true
+    },
+    "dir:server::dir:server/services": {
+      "x": 1131,
+      "y": 85,
+      "pinned": true
+    },
+    "dir:server::dir:server/state": {
+      "x": -1495,
+      "y": 994,
+      "pinned": true
+    },
+    "dir:server::server/__init__.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:server::server/accounts.py": {
+      "x": 5050,
+      "y": 2162
+    },
+    "dir:server::server/app.py": {
+      "x": -587,
+      "y": 166,
+      "pinned": true
+    },
+    "dir:server::server/atomic_file.py": {
+      "x": 7818,
+      "y": 3055
+    },
+    "dir:server::server/base_path.py": {
+      "x": 3897,
+      "y": 2585
+    },
+    "dir:server::server/broadcast.py": {
+      "x": 3897,
+      "y": 2788
+    },
+    "dir:server::server/config.py": {
+      "x": 6753,
+      "y": 2674
+    },
+    "dir:server::server/connections.py": {
+      "x": 5656,
+      "y": 937
+    },
+    "dir:server::server/events.py": {
+      "x": 4600,
+      "y": 1776
+    },
+    "dir:server::server/fleet_config.py": {
+      "x": 180,
+      "y": 12
+    },
+    "dir:server::server/game_time.py": {
+      "x": 5085,
+      "y": 2821
+    },
+    "dir:server::server/gameplay_options.py": {
+      "x": 7312,
+      "y": 2779
+    },
+    "dir:server::server/instance_policy.py": {
+      "x": 5402,
+      "y": 3020
+    },
+    "dir:server::server/logging_ring.py": {
+      "x": -1049,
+      "y": -1307,
+      "pinned": true
+    },
+    "dir:server::server/macros.py": {
+      "x": 6369,
+      "y": 2154
+    },
+    "dir:server::server/mc_api.py": {
+      "x": 793,
+      "y": -1381,
+      "pinned": true
+    },
+    "dir:server::server/mc_client.py": {
+      "x": -1553,
+      "y": -1348,
+      "pinned": true
+    },
+    "dir:server::server/mods.py": {
+      "x": 7801,
+      "y": 916
+    },
+    "dir:server::server/profile_inventory.py": {
+      "x": 5425,
+      "y": 67
+    },
+    "dir:server::server/profile_types.py": {
+      "x": 6023,
+      "y": 49
+    },
+    "dir:server::server/profiles.py": {
+      "x": -1213,
+      "y": 2881,
+      "pinned": true
+    },
+    "dir:server::server/protocol.py": {
+      "x": 7071,
+      "y": 610
+    },
+    "dir:server::server/runtime_state.py": {
+      "x": 1341,
+      "y": 2375,
+      "pinned": true
+    },
+    "dir:server::server/security.py": {
+      "x": 7101,
+      "y": 3090
+    },
+    "dir:server::server/serialization.py": {
+      "x": 1472,
+      "y": 1951
+    },
+    "dir:server::server/version.py": {
+      "x": 650,
+      "y": -66,
+      "pinned": true
+    },
+    "dir:tests": {
+      "x": 12,
+      "y": 634
+    },
+    "dir:tools": {
+      "x": 103,
+      "y": 818,
+      "pinned": true
+    },
+    "dir:tools::tools/browser_test_runtime.py": {
+      "x": 12,
+      "y": 12
+    },
+    "dir:tools::tools/deploy.py": {
+      "x": 12,
+      "y": 286
+    },
+    "dir:tools::tools/deploy_console.py": {
+      "x": 273,
+      "y": 12
+    },
+    "dir:worlds": {
+      "x": 1671,
+      "y": 55,
+      "pinned": true
+    },
+    "playwright.config.js": {
+      "x": 181,
+      "y": 12
+    },
+    "playwright.perf.config.js": {
+      "x": 12,
+      "y": 12
+    },
+    "run.py": {
+      "x": 679,
+      "y": 381,
+      "pinned": true
+    },
+    "start_multiworld.py": {
+      "x": 1301,
+      "y": -3,
+      "pinned": true
+    }
+  },
+  "customGroups": [],
+  "virtualEdges": [],
+  "wireTies": [
+    {
+      "id": "tie-1796701546866",
+      "x": 1592,
+      "y": 278,
+      "angle": 0,
+      "edgeIds": [
+        "server/app.py->server/accounts.py",
+        "server/app.py->server/broadcast.py",
+        "server/app.py=>dir:server/commands",
+        "server/app.py->server/config.py",
+        "server/app.py->server/instance_policy.py",
+        "server/app.py->server/connections.py",
+        "server/app.py=>dir:server/content",
+        "server/app.py->server/mc_api.py",
+        "server/app.py->server/mods.py",
+        "server/app.py->server/profiles.py",
+        "server/app.py->server/protocol.py",
+        "server/app.py->server/security.py",
+        "server/app.py=>dir:server/state",
+        "server/broadcast.py->server/app.py",
+        "dir:server/commands=>server/app.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701770508",
+      "x": -1443,
+      "y": -10,
+      "angle": -240,
+      "edgeIds": [
+        "comp:server/accounts.py=>dir:server/behaviors",
+        "dir:server/behaviors=>comp:server/behaviors/builtin.py",
+        "comp:server/behaviors/builtin.py=>dir:server/behaviors",
+        "dir:server/behaviors=>comp:server/commands/activity_launch.py",
+        "dir:server/behaviors=>comp:server/content/activities.py",
+        "dir:server/behaviors=>comp:server/accounts.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701787095",
+      "x": -1687,
+      "y": 119,
+      "angle": -90,
+      "edgeIds": [
+        "comp:server/accounts.py=>dir:server/behaviors",
+        "dir:server/behaviors=>comp:server/behaviors/builtin.py",
+        "comp:server/behaviors/builtin.py=>dir:server/behaviors",
+        "dir:server/behaviors=>comp:server/commands/activity_launch.py",
+        "dir:server/behaviors=>comp:server/content/activities.py",
+        "dir:server/behaviors=>comp:server/accounts.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701806656",
+      "x": 382,
+      "y": 819,
+      "angle": 90,
+      "edgeIds": [
+        "comp:server/accounts.py=>dir:server/routes",
+        "dir:server/routes=>comp:server/behaviors/builtin.py",
+        "dir:server/routes=>comp:server/accounts.py",
+        "dir:server/routes=>comp:server/routes/common.py",
+        "dir:server/routes=>comp:server/services/actions.py",
+        "dir:server/routes=>comp:server/content/activities.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701917146",
+      "x": 973,
+      "y": -666,
+      "angle": -210,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/services/actions.py",
+        "comp:server/behaviors/builtin.py=>comp:server/services/actions.py",
+        "comp:server/commands/activity_launch.py=>comp:server/services/actions.py",
+        "dir:server/commands=>comp:server/services/actions.py",
+        "comp:server/services/actions.py=>comp:server/accounts.py",
+        "comp:server/services/actions.py=>dir:server/state",
+        "comp:server/services/actions.py=>comp:server/commands/activity_launch.py",
+        "comp:server/services/actions.py=>comp:server/behaviors/builtin.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701920024",
+      "x": 1165,
+      "y": -449,
+      "angle": -240,
+      "edgeIds": [
+        "dir:server/behaviors=>comp:server/services/actions.py",
+        "dir:server/mission_control=>comp:server/services/actions.py",
+        "comp:server/services/actions.py=>dir:server/game"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701923785",
+      "x": -627,
+      "y": 687,
+      "angle": -225,
+      "edgeIds": [
+        "dir:server/behaviors=>comp:server/services/actions.py",
+        "dir:server/mission_control=>comp:server/services/actions.py",
+        "comp:server/services/actions.py=>dir:server/game"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701925457",
+      "x": -220,
+      "y": -231,
+      "angle": -30,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/services/actions.py",
+        "comp:server/behaviors/builtin.py=>comp:server/services/actions.py",
+        "comp:server/commands/activity_launch.py=>comp:server/services/actions.py",
+        "dir:server/commands=>comp:server/services/actions.py",
+        "comp:server/services/actions.py=>comp:server/accounts.py",
+        "comp:server/services/actions.py=>dir:server/state",
+        "comp:server/services/actions.py=>comp:server/commands/activity_launch.py",
+        "comp:server/services/actions.py=>comp:server/behaviors/builtin.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701960480",
+      "x": -501,
+      "y": -1286,
+      "angle": -210,
+      "edgeIds": [
+        "comp:server/accounts.py=>server/mc_api.py",
+        "server/mc_api.py=>comp:server/accounts.py",
+        "server/mc_api.py=>comp:server/commands/activity_launch.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701966477",
+      "x": 528,
+      "y": -1403,
+      "angle": 0,
+      "edgeIds": [
+        "comp:server/accounts.py=>server/mc_api.py",
+        "server/mc_api.py=>comp:server/accounts.py",
+        "server/mc_api.py=>comp:server/commands/activity_launch.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796701993258",
+      "x": -1000,
+      "y": -732,
+      "angle": -120,
+      "edgeIds": [
+        "comp:server/accounts.py=>dir:server/behaviors",
+        "comp:server/accounts.py=>dir:server/routes",
+        "comp:server/accounts.py=>dir:server/services",
+        "dir:server/commands=>comp:server/accounts.py",
+        "dir:server/mission_control=>comp:server/accounts.py",
+        "dir:server/routes=>comp:server/accounts.py",
+        "comp:server/services/actions.py=>comp:server/accounts.py",
+        "dir:server/services=>comp:server/accounts.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702008366",
+      "x": -773,
+      "y": -20,
+      "angle": -120,
+      "edgeIds": [
+        "comp:server/accounts.py=>dir:server/routes",
+        "comp:server/accounts.py=>dir:server/services",
+        "dir:server/commands=>comp:server/accounts.py",
+        "dir:server/mission_control=>comp:server/accounts.py",
+        "dir:server/routes=>comp:server/accounts.py",
+        "comp:server/services/actions.py=>comp:server/accounts.py",
+        "dir:server/services=>comp:server/accounts.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702041289",
+      "x": 367,
+      "y": -250,
+      "angle": 0,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/content/activities.py",
+        "comp:server/behaviors/builtin.py=>comp:server/content/activities.py",
+        "dir:server/behaviors=>comp:server/content/activities.py",
+        "comp:server/commands/activity_launch.py=>comp:server/content/activities.py",
+        "dir:server/commands=>comp:server/content/activities.py",
+        "comp:server/content/activities.py=>comp:server/accounts.py",
+        "comp:server/content/activities.py=>dir:server/game",
+        "dir:server/game=>comp:server/content/activities.py",
+        "dir:server/state=>comp:server/content/activities.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702044120",
+      "x": -275,
+      "y": -394,
+      "angle": 0,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/content/activities.py",
+        "comp:server/behaviors/builtin.py=>comp:server/content/activities.py",
+        "dir:server/behaviors=>comp:server/content/activities.py",
+        "comp:server/commands/activity_launch.py=>comp:server/content/activities.py",
+        "dir:server/commands=>comp:server/content/activities.py",
+        "comp:server/content/activities.py=>comp:server/accounts.py",
+        "comp:server/content/activities.py=>dir:server/game",
+        "dir:server/game=>comp:server/content/activities.py",
+        "dir:server/state=>comp:server/content/activities.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702078198",
+      "x": -2385,
+      "y": -678,
+      "angle": 15,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/commands/activity_launch.py",
+        "comp:server/commands/activity_launch.py=>comp:server/content/activities.py",
+        "comp:server/commands/activity_launch.py=>comp:server/accounts.py",
+        "comp:server/commands/activity_launch.py=>comp:server/services/actions.py",
+        "server/mc_api.py=>comp:server/commands/activity_launch.py",
+        "comp:server/mission_control/audit.py=>comp:server/commands/activity_launch.py",
+        "comp:server/services/actions.py=>comp:server/commands/activity_launch.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702080636",
+      "x": -1531,
+      "y": -654,
+      "angle": 15,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/commands/activity_launch.py",
+        "comp:server/commands/activity_launch.py=>comp:server/content/activities.py",
+        "comp:server/commands/activity_launch.py=>comp:server/accounts.py",
+        "comp:server/commands/activity_launch.py=>comp:server/services/actions.py",
+        "server/mc_api.py=>comp:server/commands/activity_launch.py",
+        "comp:server/mission_control/audit.py=>comp:server/commands/activity_launch.py",
+        "comp:server/services/actions.py=>comp:server/commands/activity_launch.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702091610",
+      "x": -1634,
+      "y": -880,
+      "angle": 15,
+      "edgeIds": [
+        "comp:server/accounts.py=>comp:server/behaviors/builtin.py",
+        "comp:server/behaviors/builtin.py=>comp:server/content/activities.py",
+        "comp:server/behaviors/builtin.py=>comp:server/accounts.py",
+        "comp:server/behaviors/builtin.py=>comp:server/services/actions.py",
+        "comp:server/routes/common.py=>comp:server/behaviors/builtin.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702098486",
+      "x": -587,
+      "y": -609,
+      "angle": 30,
+      "edgeIds": [
+        "comp:server/behaviors/builtin.py=>comp:server/content/activities.py",
+        "comp:server/behaviors/builtin.py=>comp:server/services/actions.py",
+        "comp:server/routes/common.py=>comp:server/behaviors/builtin.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702113617",
+      "x": -636,
+      "y": -203,
+      "angle": 0,
+      "edgeIds": [
+        "comp:server/services/actions.py=>dir:server/state",
+        "dir:server/services=>dir:server/state",
+        "dir:server/state=>comp:server/content/activities.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702274247",
+      "x": 1198,
+      "y": 240,
+      "angle": -60,
+      "edgeIds": [
+        "server/commands/gameplay.py->server/commands/cutscenes.py",
+        "server/commands/gameplay.py->server/commands/parser.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702278579",
+      "x": 124,
+      "y": 294,
+      "angle": 45,
+      "edgeIds": [
+        "server/commands/gameplay.py->server/commands/outcomes.py",
+        "server/commands/gameplay.py->server/commands/travel.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702332429",
+      "x": -15,
+      "y": -77,
+      "angle": -255,
+      "edgeIds": [
+        "server/commands/core.py->server/commands/registry.py",
+        "server/commands/core.py->server/commands/travel.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702337910",
+      "x": 761,
+      "y": -22,
+      "angle": -150,
+      "edgeIds": [
+        "server/commands/core.py->server/commands/activity_launch.py",
+        "server/commands/core.py->server/commands/admin.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702581195",
+      "x": -46,
+      "y": 3569,
+      "angle": -225,
+      "edgeIds": [
+        "server/services/actions.py->server/services/stats.py",
+        "server/services/crafting.py->server/services/stats.py",
+        "server/services/inventory.py->server/services/stats.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702586710",
+      "x": -382,
+      "y": 3218,
+      "angle": -240,
+      "edgeIds": [
+        "server/services/actions.py->server/services/cards.py",
+        "server/services/crafting.py->server/services/cards.py",
+        "server/services/inventory.py->server/services/cards.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702595878",
+      "x": 202,
+      "y": 2969,
+      "angle": -135,
+      "edgeIds": [
+        "server/services/cards.py->server/services/dynamic_cards.py",
+        "server/services/dynamic_cards.py->server/services/cards.py",
+        "server/services/pricing.py->server/services/dynamic_cards.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702599641",
+      "x": -51,
+      "y": 2689,
+      "angle": -105,
+      "edgeIds": [
+        "server/services/cards.py->server/services/dynamic_cards.py",
+        "server/services/cards.py->server/services/pricing.py",
+        "server/services/dynamic_cards.py->server/services/cards.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702947184",
+      "x": 2001,
+      "y": 1929,
+      "angle": 15,
+      "edgeIds": [
+        "server/content/draft.py->server/content/exit_props.py",
+        "server/content/prop_definitions.py->server/content/exit_props.py",
+        "server/content/worlds.py->server/content/exit_props.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796702969578",
+      "x": 2024,
+      "y": 2181,
+      "angle": 30,
+      "edgeIds": [
+        "server/content/draft.py->server/content/wall_props.py",
+        "server/content/prop_definitions.py->server/content/wall_props.py",
+        "server/content/worlds.py->server/content/wall_props.py"
+      ],
+      "strandSpacing": 7
+    }
+  ],
+  "edgeWaypoints": {
+    "comp:server/services/actions.py=>dir:server/services": [
+      {
+        "id": "wp-1796701892541",
+        "x": 1650,
+        "y": -246
+      }
+    ],
+    "dir:server/services=>comp:server/services/actions.py": [
+      {
+        "id": "wp-1796701883741",
+        "x": 1674,
+        "y": -240
+      }
+    ],
+    "server/commands/core.py->server/commands/gameplay.py": [
+      {
+        "id": "wp-1796702287650",
+        "x": -259,
+        "y": -74
+      },
+      {
+        "id": "wp-1796702295249",
+        "x": -201,
+        "y": 656
+      }
+    ]
+  },
+  "mutedEdges": [],
+  "hiddenNodes": [
+    "dir:tests",
+    "server/content/common.py"
+  ],
+  "notes": [],
+  "visual": {
+    "showInspector": false,
+    "showMinimap": true,
+    "showGrid": true,
+    "showZoomPill": true,
+    "showNodeToolbar": true,
+    "titleFontSize": 14,
+    "symbolFontSize": 11,
+    "edgeWidth": 2,
+    "edgeOpacity": 0.8,
+    "borderScale": 1,
+    "tileRadius": 3,
+    "tilePadding": 3,
+    "accentColor": "",
+    "backgroundColor": "",
+    "surfaceColor": "",
+    "surfaceAltColor": "",
+    "borderColor": "",
+    "textColor": "",
+    "mutedTextColor": "",
+    "directoryBorderColor": ""
+  }
+}

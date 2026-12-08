@@ -102,15 +102,7 @@ async function connect() {
   try {
     destination = await api("resolve");
   } catch (failure) {
-    const recoverable = new Set([
-      "entry_instance_missing",
-      "entry_instance_ambiguous",
-      "entry_instance_not_running",
-      "entry_instance_not_registered",
-      "entry_instance_unreachable",
-      "entry_instance_world_mismatch",
-    ]).has(failure.code);
-    if (recoverable && failure.data?.can_repair) {
+    if (failure.data?.can_repair) {
       showRepair(failure.data);
       return;
     }

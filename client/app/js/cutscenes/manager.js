@@ -31,7 +31,7 @@ export function createCutsceneManager({ layer, getState, onToast, onBlockingChan
   }
 
   function signedIn() {
-    return document.querySelector(SHELL_SELECTOR)?.dataset.auth === "in";
+    return Boolean(getState()?.loggedIn);
   }
 
   function connected() {
@@ -56,6 +56,17 @@ export function createCutsceneManager({ layer, getState, onToast, onBlockingChan
     queue.length = 0;
     queue.push(...kept);
     if (dropped > 0) logOnce(`drop:${dropped}`, `Dropped ${dropped} queued cutscene(s).`);
+  }
+
+  /** True while an activity covers the room; new playback waits for it to close. */
+  let suspended = false;
+
+  /** Defer new cutscene playback while an activity owns the screen. */
+  function setSuspended(value) {
+    const next = Boolean(value);
+    if (next === suspended) return;
+    suspended = next;
+    if (!suspended) void advance();
   }
 
   /** Enqueue a `cutscene.play` message, starting it when nothing is playing. */
@@ -181,7 +192,7 @@ export function createCutsceneManager({ layer, getState, onToast, onBlockingChan
 
   /** Play the head of the queue until it is empty. */
   async function advance() {
-    if (playing) return;
+    if (playing || suspended) return;
     const entry = queue.shift();
     if (!entry) return;
     playing = true;
@@ -315,13 +326,7 @@ export function createCutsceneManager({ layer, getState, onToast, onBlockingChan
       lastReducedMotion = reducedMotion();
       if (lastReducedMotion) {
         clearQueue();
-        if (playing) {
-          closeSession();
-          layer.replaceChildren();
-          layer.hidden = true;
-          layer.dataset.state = "idle";
-          setBlocking(false);
-        }
+        if (playing) current?.abandon();
       }
     }
     const room = roomId();
@@ -333,5 +338,5 @@ export function createCutsceneManager({ layer, getState, onToast, onBlockingChan
     }
   }
 
-  return { enqueue, sync, clearQueue };
+  return { enqueue, sync, clearQueue, setSuspended };
 }

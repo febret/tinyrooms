@@ -7,10 +7,11 @@ from datetime import datetime, timedelta
 import random
 
 from server.content.cards import CardCatalog
-from server.content.levels import DEFAULT_MAX_EQUIPPED
+from server.content.gameplay import DEFAULT_MAX_EQUIPPED
 from server.content.worlds import PropInstanceDefinition, WorldDefinition
 from server.profiles import AccountRecord, InventoryStack, ProfileRepository
 from server.security import utc_now
+from server.services.prop_lookup import resolve_visible_prop
 from server.services.cards import auto_equip_new_stacks, grant_card_to_inventory
 from server.state.migrations import DatabaseHub
 
@@ -62,25 +63,14 @@ class DispenserService:
             self._cooldowns.pop((self._world.id, instance_id), None)
 
     def _prop(self, room_id: str, prop_instance_id: str) -> PropInstanceDefinition:
-        room = self._world.rooms.get(room_id)
-        if room is None:
-            raise ValueError("That room does not exist.")
-        prop = None
-        if self._layout is not None:
-            prop = next(
-                (
-                    candidate
-                    for candidate in self._layout.effective_props(room_id)
-                    if candidate.id == prop_instance_id
-                ),
-                None,
-            )
-        if prop is None:
-            prop = room.props.get(prop_instance_id)
-        if prop is None:
-            raise ValueError("That dispenser is not in this room.")
-        if self._environment is not None:
-            self._environment.require_prop_target(room_id, prop.id, prop.prop_id)
+        prop = resolve_visible_prop(
+            self._world,
+            room_id,
+            prop_instance_id,
+            layout=self._layout,
+            environment=self._environment,
+            kind_label="dispenser",
+        )
         definition = self._world.props[prop.prop_id]
         if definition.behavior != "dispenser":
             raise ValueError("That prop is not a dispenser.")

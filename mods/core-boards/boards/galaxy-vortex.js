@@ -9,6 +9,7 @@
 import * as THREE from "three";
 
 import { registerBoardDesign } from "#tinyrooms/board/board-designs/registry.js";
+import { clamp, mulberry32, radialTexture } from "./shared.js";
 
 export const GALAXY_VORTEX_DESIGN = "galaxy-vortex";
 
@@ -39,64 +40,24 @@ const LAYER_SPECS = [
   },
 ];
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function mulberry32(seed) {
-  let value = seed >>> 0;
-  return () => {
-    value += 0x6d2b79f5;
-    let result = Math.imul(value ^ (value >>> 15), 1 | value);
-    result ^= result + Math.imul(result ^ (result >>> 7), 61 | result);
-    return ((result ^ (result >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 function makeSoftDotTexture() {
-  if (typeof document === "undefined" || typeof document.createElement !== "function") {
-    const texture = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-    texture.needsUpdate = true;
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
-  }
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d");
-  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, "rgba(255,255,255,1)");
-  gradient.addColorStop(0.3, "rgba(255,255,255,0.85)");
-  gradient.addColorStop(0.65, "rgba(255,255,255,0.24)");
-  gradient.addColorStop(1, "rgba(255,255,255,0)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, size, size);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return radialTexture(64, [
+    [0, "rgba(255,255,255,1)"],
+    [0.3, "rgba(255,255,255,0.85)"],
+    [0.65, "rgba(255,255,255,0.24)"],
+    [1, "rgba(255,255,255,0)"],
+  ], { srgb: true });
 }
 
 function makeRadialMaskTexture() {
-  if (typeof document === "undefined" || typeof document.createElement !== "function") {
-    const texture = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-    texture.needsUpdate = true;
-    return texture;
-  }
-  const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d");
-  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, "#ffffff");
-  gradient.addColorStop(0.45, "#e8e8e8");
-  gradient.addColorStop(0.72, "#6a6a6a");
-  gradient.addColorStop(1, "#000000");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, size, size);
-  return new THREE.CanvasTexture(canvas);
+  return radialTexture(128, [
+    [0, "#ffffff"],
+    [0.45, "#e8e8e8"],
+    [0.72, "#6a6a6a"],
+    [1, "#000000"],
+  ]);
 }
+
 
 function assetUrl(board, name) {
   const clean = String(name || "").trim();
@@ -249,10 +210,15 @@ export function createGalaxyVortexBoard({
   plane.add(disc);
 
   let backdropTexture = null;
+  let disposed = false;
   if (backdropUrl) {
     new THREE.TextureLoader().load(
       backdropUrl,
       texture => {
+        if (disposed) {
+          texture.dispose();
+          return;
+        }
         backdropTexture = texture;
         texture.colorSpace = THREE.SRGBColorSpace;
         discMaterial.map = texture;
@@ -304,7 +270,6 @@ export function createGalaxyVortexBoard({
   };
 
   let roomDark = false;
-  let disposed = false;
   let elapsed = 0;
 
   function layout(time) {

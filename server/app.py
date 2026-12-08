@@ -43,11 +43,9 @@ from server.mc_api import router as mc_router
 from server.mc_client import McClient
 from server.mods import ModDefinition, LoadedMods, board_designs_payload, load_mods
 from server.profiles import AccountRecord, ProfileRepository, SessionRecord
+from server.runtime_state import RuntimeState, _build_runtime
 from server.serialization import serialize_account as _serialize_account
-from server.routes import card_database as card_database_routes
 from server.routes import chiptune as chiptune_routes
-from server.routes import asset_bakery as asset_bakery_routes
-from server.routes import cutscene_catalog as cutscene_catalog_routes
 from server.routes import cutscenes as cutscene_routes
 from server.routes import guest_invites as guest_invite_routes
 from server.routes import prop_editor as prop_editor_routes
@@ -78,6 +76,7 @@ from server.security import (
     CSRF_COOKIE,
     SESSION_COOKIE,
     RateLimitError,
+    RateLimiter,
     SecurityError,
     require_matching_csrf,
     validate_origin,
@@ -89,7 +88,6 @@ from server.services.actions import ActionsService
 from server.services.audit import AuditService
 from server.services.card_database import CardDatabaseService
 from server.services.cards import CardService
-from server.services.chiptune_stars import ChiptuneStarService
 from server.services.containers import ContainerService
 from server.services.crafting import CraftingService
 from server.services.cross_world import CrossWorldService
@@ -109,13 +107,9 @@ from server.services.powers import PowersService
 from server.services.pricing import CardPricingService
 from server.services.progression import ProgressionService
 from server.services.prop_editor import PropEditorService
-from server.services.asset_bakery import AssetBakeryService
-from server.services.prop_lights import PropLightService
 from server.services.prop_shop import PropShopService
 from server.services.prop_surfaces import PropSurfaceService
 from server.services.whiteboard_images import WhiteboardImageStore
-from server.services.prop_states import PropStateService
-from server.services.room_effects import RoomEffectService
 from server.services.room_layout import RoomLayoutService
 from server.services.rooms import RoomService
 from server.services.rtc import relay_signal as _relay_rtc_signal
@@ -180,209 +174,6 @@ class ActivityBridgeRequest(BaseModel):
     payload: dict[str, object] = Field(default_factory=dict)
 
 
-@dataclass(slots=True)
-class RuntimeState:
-    """Shared application runtime state."""
-
-    config: AppConfig
-    hub: DatabaseHub
-    catalog: CardCatalog
-    content: GameplayContent
-    world: WorldDefinition
-    profiles: ProfileRepository
-    world_state: WorldStateRepository
-    peep_states: NpcPeepStateRepository
-    accounts: AccountService
-    cards: CardService
-    activities: ActivityService
-    activity_results: ActivityResultService
-    cutscenes: CutsceneService
-    connections: ConnectionRegistry
-    rooms: RoomService
-    registry: CommandRegistry
-    stats: StatsService
-    inventory: InventoryService
-    progression: ProgressionService
-    actions: ActionsService
-    friends: FriendsService
-    guest_invites: GuestInviteService
-    phone_messages: PhoneMessageService
-    peep_collection: PeepCollectionService
-    chiptune_stars: ChiptuneStarService
-    shop: ShopService
-    prop_shop: PropShopService
-    surfaces: PropSurfaceService
-    pricing: CardPricingService
-    dialogs: DialogService
-    tasks: TaskService
-    titles: TitleService
-    memories: MemoryService
-    powers: PowersService
-    audit: AuditService
-    ownership: OwnershipService
-    environment: EnvironmentService
-    layout: RoomLayoutService
-    room_effects: RoomEffectService
-    prop_states: PropStateService
-    lighting: LightingService
-    prop_lights: PropLightService
-    cross_world: CrossWorldService
-    mods: dict[str, object]
-    mod_definitions: tuple[ModDefinition, ...]
-    dispensers: DispenserService
-    crafting: CraftingService
-    containers: ContainerService
-    behaviors: BehaviorDispatcher
-    ticker: RoomTicker
-    vibes: VibesService
-    card_drops: DynamicCardDrops
-    started_at: float = field(default_factory=time.time)
-    profile_revision: int = 0
-    loaded_mods: object | None = None
-    mutation_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    activity_ticker: ActivityTicker | None = None
-
-    def start_mod_runtimes(self) -> None:
-        """Start optional background work contributed by loaded mods."""
-
-        for state in self.mods.values():
-            start = getattr(state, "start", None)
-            if callable(start):
-                start()
-
-    def stop_mod_runtimes(self) -> None:
-        """Stop optional background work before replacing or closing the runtime."""
-
-        for state in self.mods.values():
-            stop = getattr(state, "stop", None)
-            if callable(stop):
-                stop()
-
-    def start_tickers(self) -> None:
-        """Start room + activity tickers; activity ticker is optional in tests."""
-
-        self.ticker.start()
-        if self.activity_ticker is not None:
-            self.activity_ticker.start()
-
-    def stop_tickers(self) -> None:
-        """Stop room + activity tickers."""
-
-        if self.activity_ticker is not None:
-            self.activity_ticker.stop()
-        self.ticker.stop()
-
-    def editor_service(self) -> WorldEditorService:
-        """Return a World Editor service bound to this runtime."""
-
-        return WorldEditorService(
-            self.config,
-            self.hub,
-            self.world_state,
-            self.audit,
-            self.loaded_mods,
-        )
-
-    def card_database_service(self) -> CardDatabaseService:
-        """Return a Card Database service bound to the active world."""
-
-        return CardDatabaseService(
-            self.catalog,
-            self.world.recipes,
-            self.world.id,
-            self.world.root_path,
-        )
-
-    def prop_editor_service(self) -> PropEditorService:
-        """Return a Prop Editor service bound to this runtime."""
-
-        return PropEditorService(
-            self.config,
-            self.loaded_mods,
-            self.audit,
-            card_ids=set(self.catalog.cards),
-        )
-
-    def asset_bakery_service(self) -> AssetBakeryService:
-        """Return an Asset Bakery service bound to this runtime."""
-
-        return AssetBakeryService(self.config, self.audit)
-
-    async def set_prop_active_effect(self, room_id: str, prop_instance_id: str, set_name: str) -> None:
-        """Switch a prop's active effect set and broadcast it to the room."""
-
-        event = self.rooms.set_prop_active_effect(room_id, prop_instance_id, set_name)
-        await _broadcast_room_event(self, room_id=room_id, event=event)
-
-    async def set_prop_state(self, room_id: str, prop_instance_id: str, state_name: str) -> None:
-        """Switch a prop's active mesh state and broadcast it to the room."""
-
-        event = self.rooms.set_prop_state(room_id, prop_instance_id, state_name)
-        await _broadcast_room_event(self, room_id=room_id, event=event)
-
-    async def set_prop_active_state(self, room_id: str, prop_instance_id: str, state_name: str) -> None:
-        """Alias for :meth:`set_prop_state` mirroring active-effect naming."""
-
-        await self.set_prop_state(room_id, prop_instance_id, state_name)
-
-    async def reload_world(self) -> None:
-        """Swap in the published world without rewriting unrelated live state.
-
-        Publishing already removed rows orphaned by deleted rooms and seeded new
-        rooms. This only rebuilds the service graph and broadcasts a reload so
-        connected clients refresh their snapshots. The running process is mutated
-        in place so existing websocket handlers keep the same RuntimeState.
-        """
-
-        async with self.mutation_lock:
-            await self._apply_world_reload()
-
-    async def _apply_world_reload(self) -> None:
-        """Rebuild the service graph and broadcast a reload.
-
-        Callers must already hold ``mutation_lock`` so a publish and its reload
-        are applied as one serialized critical section.
-        """
-
-        old_world = self.world
-        bundle = load_world_bundle(self.config, self.loaded_mods, self.config.world_path)
-        self.stop_mod_runtimes()
-        self.stop_tickers()
-        rebuilt = _build_runtime(
-            self.config,
-            hub=self.hub,
-            loaded_mods=self.loaded_mods,
-            bundle=bundle,
-            connections=self.connections,
-            profiles=self.profiles,
-            world_state=self.world_state,
-        )
-        for runtime_field in fields(RuntimeState):
-            if runtime_field.name in {
-                "config",
-                "hub",
-                "profiles",
-                "world_state",
-                "connections",
-                "guest_invites",
-                "mutation_lock",
-            }:
-                continue
-            setattr(self, runtime_field.name, getattr(rebuilt, runtime_field.name))
-        self.guest_invites.rebind(rebuilt.world, rebuilt.rooms)
-        self.start_tickers()
-        self.start_mod_runtimes()
-        await self._broadcast_world_reloaded(old_world)
-
-    async def _broadcast_world_reloaded(self, old_world: WorldDefinition) -> None:
-        event = {
-            "type": "world.reloaded",
-            "world_id": self.world.id,
-            "revision": self.world_state.read_world_meta("published_revision"),
-        }
-        for room_id in set(old_world.rooms) | set(self.world.rooms):
-            await _broadcast_room_event(self, room_id=room_id, event=event)
-
 
 def _client_source_key(request: Request) -> str:
     client = request.client
@@ -435,6 +226,54 @@ def _enforce_authenticated_post(runtime: RuntimeState, request: Request, session
     _shared_enforce_post(runtime, request, session)
 
 
+async def _detach_connection(
+    runtime: RuntimeState,
+    connection: LiveConnection,
+    *,
+    reason: str = "disconnected",
+    notify_message: str | None = None,
+    only_if_active: bool = False,
+) -> None:
+    """Tear down one live connection with the same cleanup on every path."""
+
+    account_id = connection.account_id
+    if only_if_active:
+        active = await runtime.connections.get(account_id)
+        if active is not connection:
+            return
+    if connection.room_id is not None:
+        await _broadcast_room_event(
+            runtime,
+            room_id=connection.room_id,
+            event=presence_leave_event(
+                account_id=account_id,
+                username=connection.username,
+                label=runtime.titles.display_label_for(account_id),
+                room_id=connection.room_id,
+                reason=reason,
+            ),
+            exclude_account_id=account_id,
+        )
+        runtime.activities.close(account_id)
+        runtime.dialogs.end(account_id, reason)
+        leave_result = await runtime.behaviors.dispatch(
+            BehaviorEvent(
+                type="leave",
+                actor=PeepRef(kind="user", peep_id=None, account_id=account_id),
+                target=None,
+                room_id=connection.room_id,
+                action=None,
+                data={"destination_room_id": None},
+            )
+        )
+        await _deliver_behavior_result(runtime, leave_result)
+    if notify_message is not None:
+        await runtime.connections.send_session_replaced(connection, notify_message)
+    await runtime.connections.unregister(account_id, connection)
+    with suppress(Exception):
+        await connection.close()
+
+
 async def _handle_replaced_connection(
     runtime: RuntimeState,
     replaced: LiveConnection,
@@ -442,20 +281,12 @@ async def _handle_replaced_connection(
     reason: str = "session_replaced",
     message: str = "Your session was replaced by a newer login.",
 ) -> None:
-    if replaced.room_id is not None:
-        await _broadcast_room_event(
-            runtime,
-            room_id=replaced.room_id,
-            event=presence_leave_event(
-                account_id=replaced.account_id,
-                username=replaced.username,
-                label=runtime.titles.display_label_for(replaced.account_id),
-                room_id=replaced.room_id,
-                reason=reason,
-            ),
-            exclude_account_id=replaced.account_id,
-        )
-    await runtime.connections.send_session_replaced(replaced, message)
+    await _detach_connection(
+        runtime,
+        replaced,
+        reason=reason,
+        notify_message=message,
+    )
 
 
 def create_runtime(config: AppConfig) -> RuntimeState:
@@ -469,329 +300,6 @@ def create_runtime(config: AppConfig) -> RuntimeState:
     return _build_runtime(config, hub=hub, loaded_mods=loaded_mods)
 
 
-def _build_runtime(
-    config: AppConfig,
-    *,
-    hub: DatabaseHub,
-    loaded_mods: LoadedMods,
-    bundle: WorldBundle | None = None,
-    connections: ConnectionRegistry | None = None,
-    profiles: ProfileRepository | None = None,
-    world_state: WorldStateRepository | None = None,
-    initialize: bool = True,
-) -> RuntimeState:
-    """Build the full runtime service graph for an already-open hub."""
-
-    if bundle is None:
-        bundle = load_world_bundle(config, loaded_mods, config.world_path)
-    catalog = bundle.catalog
-    content = bundle.content
-    world = bundle.world
-    options = config.gameplay_options
-    mods = loaded_mods
-    policy_store = InstancePolicyStore(
-        config.instance_policy_path or (config.users_path / "instance-policy.json"),
-        fallback_invitation=config.new_account_passphrase,
-    )
-    profiles = profiles or ProfileRepository(hub, policy_store=policy_store)
-    if getattr(profiles, "_policy_store", None) is None:
-        profiles._policy_store = policy_store
-    world_state = world_state or WorldStateRepository(hub)
-    accounts = AccountService(
-        config, profiles, world.id, world.entry_room_id, policy_store=policy_store
-    )
-    activities = ActivityService(config)
-    connections = connections or ConnectionRegistry()
-    equipped_caps = {level: definition.max_equipped for level, definition in content.levels.levels.items()}
-    pricing = CardPricingService(hub, profiles, catalog, content, world.id)
-    environment = EnvironmentService(hub, world, world_state)
-    cards = CardService(hub, profiles, world_state, catalog, world.id, equipped_caps, pricing, environment)
-    memories = MemoryService(
-        hub,
-        profiles,
-        world.id,
-        config.timezone,
-        world_label=world.label,
-    )
-    cutscenes = CutsceneService(
-        config, world=lambda: world, profiles=profiles, cards=cards,
-        valid_stickers=frozenset(accounts.list_stickers()),
-    )
-    stats = StatsService(hub, profiles, catalog, content, world.id, options=options)
-    inventory = InventoryService(hub, profiles, stats, catalog, content.levels, world.id)
-    progression = ProgressionService(hub, profiles, stats, catalog, content, world.id)
-    titles = TitleService(hub, profiles, content)
-    tasks = TaskService(
-        hub,
-        profiles,
-        stats,
-        progression,
-        content,
-        world.id,
-        world.tasks,
-        config.timezone,
-        memories=memories,
-        cutscenes=cutscenes,
-        world_label=world.label,
-    )
-    activity_results = ActivityResultService(
-        hub, profiles, stats, progression, tasks, world.id, world.activities
-    )
-    actions = ActionsService(
-        hub, profiles, stats, catalog, world.id, environment=environment, options=options
-    )
-    shop = ShopService(hub, profiles, catalog, content, world.id)
-    prop_shop = PropShopService(hub, profiles, world)
-    whiteboard_images = WhiteboardImageStore(config.whiteboard_images_path)
-    surfaces = PropSurfaceService(
-        hub,
-        whiteboard_images,
-        allow_legacy_whiteboards="svg-boards" in config.legacy_features,
-    )
-    audit = AuditService(hub, world.id)
-    powers = PowersService(hub, profiles, world, config.bootstrap_admins, audit)
-    ownership = OwnershipService(hub, profiles, world_state, world, has_power=powers.has_power)
-    room_effects = RoomEffectService()
-    prop_states = PropStateService()
-    lighting = LightingService(world)
-    prop_lights = PropLightService()
-    layout = RoomLayoutService(
-        hub, world, world_state, ownership, environment, prop_shop, room_effects, prop_states, surfaces
-    )
-    dispensers = DispenserService(hub, profiles, catalog, world, equipped_caps=equipped_caps, environment=environment, layout=layout)
-    containers = ContainerService(hub, profiles, world_state, catalog, cards, world, equipped_caps=equipped_caps, environment=environment, layout=layout)
-    crafting = CraftingService(hub, profiles, inventory, stats, catalog, content, world, world.recipes, environment=environment, layout=layout)
-    registry = build_registry()
-    for spec in mods.command_specs():
-        registry.register(
-            spec["name"],
-            spec["summary"],
-            spec["handler"],
-            usage=spec["usage"],
-            power=spec["power"],
-            help=spec["help"],
-            toast=spec["toast"],
-            log=spec["log"],
-        )
-    peep_states = NpcPeepStateRepository(hub, world)
-    card_drops = DynamicCardDrops(
-        hub=hub,
-        profiles=profiles,
-        world_state=world_state,
-        cards=cards,
-        catalog=catalog,
-        options=options,
-    )
-    vibes = VibesService(
-        hub=hub,
-        world=world,
-        stats=stats,
-        peep_states=peep_states,
-        connections=connections,
-        card_drops=card_drops,
-        options=options,
-    )
-    friends = FriendsService(hub, profiles, is_online=connections.is_online, vibes=vibes)
-    phone_messages = PhoneMessageService(hub, profiles)
-    peep_collection = PeepCollectionService(
-        hub=hub,
-        profiles=profiles,
-        progression=progression,
-        world=world,
-        stickers_root=config.custom_stickers_path,
-        vibes=vibes,
-    )
-    chiptune_stars = ChiptuneStarService(profiles)
-    cross_world = CrossWorldService(
-        config=config,
-        hub=hub,
-        profiles=profiles,
-        world_id=world.id,
-        powers=powers,
-    )
-    rooms = RoomService(
-        hub=hub,
-        profiles=profiles,
-        world_state=world_state,
-        connections=connections,
-        card_service=cards,
-        activities=activities,
-        world=world,
-        stats=stats,
-        command_verbs=frozenset(f".{spec.name}" for spec in registry.list()),
-        environment=environment,
-        layout=layout,
-        ownership=ownership,
-        room_effects=room_effects,
-        prop_states=prop_states,
-        peep_states=peep_states,
-        lighting=lighting,
-        prop_lights=prop_lights,
-        surfaces=surfaces,
-        powers=powers,
-        vibes=vibes,
-        options=options,
-    )
-    peep_states.set_room_change_listener(rooms.sprites.forget_npc)
-    guest_invites = GuestInviteService(
-        config,
-        hub,
-        profiles,
-        accounts,
-        connections,
-        rooms,
-        world,
-    )
-    dialogs = DialogService(
-        hub=hub,
-        profiles=profiles,
-        stats=stats,
-        catalog=catalog,
-        progression=progression,
-        world=world,
-        tasks=tasks,
-        peep_states=peep_states,
-        vibes=vibes,
-    )
-    behavior_loader = BehaviorLoader()
-    scripts = behavior_loader.load_world(world)
-    behaviors = BehaviorDispatcher(
-        hub=hub,
-        profiles=profiles,
-        stats=stats,
-        progression=progression,
-        activities=activities,
-        cutscenes=cutscenes,
-        catalog=catalog,
-        dialogs=dialogs,
-        connections=connections,
-        scripts=scripts,
-        world=world,
-        tasks=tasks,
-        environment=environment,
-        peep_states=peep_states,
-        world_state=world_state,
-        prop_states=prop_states,
-        sprites=rooms.sprites,
-        equipped_caps=equipped_caps,
-        loader=behavior_loader,
-        powers=powers,
-        vibes=vibes,
-    )
-    dialogs.attach_dispatcher(behaviors)
-    rooms.attach_dispatcher(behaviors)
-    rooms.attach_dialogs(dialogs)
-    rooms.attach_titles(titles)
-    tasks.attach_titles(titles)
-    runtime_holder: dict[str, RuntimeState] = {}
-
-    async def _deliver_tick_result(result: object) -> None:
-        runtime = runtime_holder.get("runtime")
-        if runtime is not None:
-            await _deliver_behavior_result(runtime, result)
-
-    ticker = RoomTicker(
-        dispatcher=behaviors,
-        world=world,
-        connections=connections,
-        environment=environment,
-        on_result=_deliver_tick_result,
-        interval=config.tick_seconds,
-    )
-    activity_ticker = ActivityTicker(
-        dispatcher=behaviors,
-        world=world,
-        connections=connections,
-        activities=activities,
-        on_result=_deliver_tick_result,
-    )
-    runtime = RuntimeState(
-        config=config,
-        hub=hub,
-        catalog=catalog,
-        content=content,
-        world=world,
-        profiles=profiles,
-        world_state=world_state,
-        peep_states=peep_states,
-        accounts=accounts,
-        cards=cards,
-        activities=activities,
-        activity_results=activity_results,
-        cutscenes=cutscenes,
-        connections=connections,
-        rooms=rooms,
-        registry=registry,
-        stats=stats,
-        inventory=inventory,
-        progression=progression,
-        actions=actions,
-        friends=friends,
-        guest_invites=guest_invites,
-        phone_messages=phone_messages,
-        peep_collection=peep_collection,
-        chiptune_stars=chiptune_stars,
-        shop=shop,
-        prop_shop=prop_shop,
-        surfaces=surfaces,
-        pricing=pricing,
-        dialogs=dialogs,
-        tasks=tasks,
-        titles=titles,
-        memories=memories,
-        powers=powers,
-        audit=audit,
-        ownership=ownership,
-        environment=environment,
-        layout=layout,
-        room_effects=room_effects,
-        prop_states=prop_states,
-        lighting=lighting,
-        prop_lights=prop_lights,
-        cross_world=cross_world,
-        mods={},
-        mod_definitions=mods.definitions,
-        dispensers=dispensers,
-        crafting=crafting,
-        containers=containers,
-        behaviors=behaviors,
-        ticker=ticker,
-        activity_ticker=activity_ticker,
-        vibes=vibes,
-        card_drops=card_drops,
-        loaded_mods=loaded_mods,
-    )
-    for mod_id, factory in mods.state_factories():
-        runtime.mods[mod_id] = factory(runtime)
-    for state in runtime.mods.values():
-        prepare = getattr(state, "prepare", None)
-        if prepare is not None:
-            prepare()
-    if initialize:
-        world_state.initialize_world(world)
-    rooms.attach_mod_states(runtime.mods.values())
-    for state in runtime.mods.values():
-        tick_hook = getattr(state, "on_room_tick", None)
-        if callable(tick_hook):
-            ticker.add_tick_hook(tick_hook)
-
-    def _lighting_cycle_tick(room_id: str) -> list[PendingRoomBroadcast]:
-        del room_id
-        changed = lighting.poll_cycle_change()
-        if not changed:
-            return []
-        return [
-            PendingRoomBroadcast(
-                room_id=changed_room,
-                event={"type": "room.refresh", "room_id": changed_room},
-            )
-            for changed_room in changed
-        ]
-
-    ticker.add_tick_hook(_lighting_cycle_tick)
-    ticker.add_tick_hook(vibes.on_room_tick)
-    runtime_holder["runtime"] = runtime
-    return runtime
 
 
 def create_app(config: AppConfig | None = None) -> FastAPI:
@@ -1180,19 +688,21 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                             "Your session is no longer active.",
                         )
                     )
-                    await runtime.connections.unregister(account.id, connection)
-                    await connection.close()
-                    return
-                if (
-                    current_session.generation != connection.generation
-                    or not runtime.profiles.session_generation_matches(
-                        account.id,
-                        connection.generation,
+                    await _detach_connection(
+                        runtime,
+                        connection,
+                        reason="session_missing",
+                        only_if_active=True,
                     )
-                ):
-                    await connection.send(error_envelope("session_replaced", "Your session was replaced."))
-                    await runtime.connections.unregister(account.id, connection)
-                    await connection.close()
+                    return
+                if current_session.generation != connection.generation:
+                    await _detach_connection(
+                        runtime,
+                        connection,
+                        reason="session_replaced",
+                        notify_message="Your session was replaced.",
+                        only_if_active=True,
+                    )
                     return
                 if envelope_type == "snapshot.request":
                     known_layout = getattr(client_payload, "layout_revision", None)
@@ -1270,39 +780,12 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
                         exclude_account_id=exclude,
                     )
         except WebSocketDisconnect:
-            active = await runtime.connections.get(account.id)
-            if active is connection and connection.room_id is not None:
-                await _broadcast_room_event(
-                    runtime,
-                    room_id=connection.room_id,
-                    event=presence_leave_event(
-                        account_id=account.id,
-                        username=account.username_display,
-                        label=runtime.titles.display_label_for(account.id),
-                        room_id=connection.room_id,
-                    ),
-                    exclude_account_id=account.id,
-                )
-                runtime.activities.close(account.id)
-                runtime.dialogs.end(account.id, "disconnected")
-                leave_result = await runtime.behaviors.dispatch(
-                    BehaviorEvent(
-                        type="leave",
-                        actor=PeepRef(kind="user", peep_id=None, account_id=account.id),
-                        target=None,
-                        room_id=connection.room_id,
-                        action=None,
-                        data={"destination_room_id": None},
-                    )
-                )
-                await _deliver_behavior_result(runtime, leave_result)
-            await runtime.connections.unregister(account.id, connection)
-            # Retires the sender task. Unregistering alone leaves it parked on
-            # queue.get() for the lifetime of the process, taking the connection
-            # and any queued frames with it. The socket is already gone, so a
-            # failure to close again is expected and ignored.
-            with suppress(Exception):
-                await connection.close()
+            await _detach_connection(
+                runtime,
+                connection,
+                reason="disconnected",
+                only_if_active=True,
+            )
             _log_event(
                 "websocket.disconnected",
                 account_id=account.id,
@@ -1312,15 +795,16 @@ def create_app(config: AppConfig | None = None) -> FastAPI:
     register_static_routes(app)
     app.include_router(guest_invite_routes.router)
 
-    app.include_router(world_editor_routes.router)
-    app.include_router(card_database_routes.router)
-    app.include_router(prop_editor_routes.router)
-    app.include_router(asset_bakery_routes.router)
+    for feature, router in (
+        ("world-editor", world_editor_routes.router),
+        ("prop-editor", prop_editor_routes.router),
+    ):
+        if feature in loaded_config.features:
+            app.include_router(router)
     app.include_router(room_layout_routes.router)
     app.include_router(surface_routes.router)
     app.include_router(chiptune_routes.router)
     app.include_router(cutscene_routes.router)
-    app.include_router(cutscene_catalog_routes.router)
     if loaded_config.mc_endpoint:
         app.include_router(mc_router)
     return BasePathMiddleware(app, loaded_config.base_path)

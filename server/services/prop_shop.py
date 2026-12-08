@@ -8,6 +8,7 @@ from server.content.surface_props import DEFAULT_SIGN_STYLE
 from server.content.text_props import DEFAULT_TEXT
 from server.content.worlds import PropDefinition, WorldDefinition, prop_model_url
 from server.profiles import AccountRecord, ProfileRepository
+from server.services.prop_serialization import effect_sets_payload, states_payload
 from server.state.migrations import DatabaseHub
 
 
@@ -36,19 +37,9 @@ def serialize_prop_entry(
         "tags": list(definition.tags),
         "price": definition.price,
         "locked": definition.locked if locked is None else locked,
-        "states": {
-            state_name: prop_model_url(world.id, definition, state_name) or ""
-            for state_name in definition.states
-        },
+        "states": states_payload(world, definition),
         "active_state": definition.active_state,
-        "effect_sets": {
-            set_name: [
-                world.effects[effect_id].serialize()
-                for effect_id in effect_ids
-                if effect_id in world.effects
-            ]
-            for set_name, effect_ids in definition.effect_sets.items()
-        },
+        "effect_sets": effect_sets_payload(world, definition),
         "active_effect": definition.active_effect,
     }
 

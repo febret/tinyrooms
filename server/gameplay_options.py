@@ -9,10 +9,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 import json
-import os
-import tempfile
 from pathlib import Path
 
+from server.atomic_file import atomic_write_text
 from server.content.gameplay import GameplayContent
 
 
@@ -360,24 +359,8 @@ def load_gameplay_options(path: Path | None) -> GameplayOptions:
 def write_gameplay_options(path: Path, options: GameplayOptions) -> None:
     """Atomically write a normalized options file."""
 
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(options.to_dict(), indent=2, sort_keys=True) + "\n"
-    descriptor, temporary = tempfile.mkstemp(
-        prefix=".options-", dir=str(target.parent), text=True
-    )
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, target)
-    finally:
-        try:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
-        except OSError:
-            pass
+    atomic_write_text(path, payload)
 
 
 def apply_gameplay_options(

@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from server.commands.outcomes import CommandError
+from server.events import CommandError
 from server.config import AppConfig
 from server.content.worlds import ExitDefinition
 from server.profiles import AccountRecord, ProfileRepository

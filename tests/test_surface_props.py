@@ -14,11 +14,7 @@ from server.commands.context import build_command_context
 from server.commands.core import dispatch_command
 from server.commands.parser import parse_command
 from server.connections import LiveConnection, SyntheticConnection
-from server.content.surface_props import (
-    DEFAULT_WHITEBOARD_FRAME,
-    normalize_legacy_whiteboard,
-    rasterize_legacy_whiteboard,
-)
+from server.content.surface_props import DEFAULT_WHITEBOARD_FRAME
 from server.services.prop_surfaces import PropSurfaceService
 from server.services.whiteboard_images import WhiteboardImageStore
 from tests.common import (
@@ -29,47 +25,13 @@ from tests.common import (
 )
 
 
-class SurfaceContentTests(unittest.TestCase):
-    def board_data_url(self, color: str = "#ffffff") -> str:
-        image = Image.new("RGB", (1024, 640), color)
-        buffer = io.BytesIO()
-        image.save(buffer, format="PNG")
-        return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
-
-    def test_legacy_whiteboard_normalizes_and_rasterizes(self) -> None:
-        legacy = normalize_legacy_whiteboard({
-            "strokes": [{
-                "color": "#D64545",
-                "width": 6,
-                "points": [[10, 20], [30, 40]],
-            }],
-            "texts": [{
-                "text": "Note",
-                "x": 12,
-                "y": 34,
-                "size": 48,
-                "color": "#1F2933",
-            }],
-        })
-        self.assertEqual(legacy["strokes"][0]["color"], "#d64545")
-        image = rasterize_legacy_whiteboard(legacy)
-        self.assertTrue(image.startswith("data:image/png;base64,"))
-        raw = base64.b64decode(image.split(",", 1)[1])
-        with Image.open(io.BytesIO(raw)) as probe:
-            self.assertEqual(probe.size, (1024, 640))
-        with self.assertRaises(ValueError):
-            normalize_legacy_whiteboard({"strokes": [{"color": "red", "width": 4, "points": [[1, 2]]}]})
-
-
 class PropSurfaceServiceTests(ServiceTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.image_directory = TemporaryDirectory()
         self.addCleanup(self.image_directory.cleanup)
         self.images = WhiteboardImageStore(Path(self.image_directory.name))
-        self.surfaces = PropSurfaceService(
-            self.hub, self.images, allow_legacy_whiteboards=True
-        )
+        self.surfaces = PropSurfaceService(self.hub, self.images)
         self.account = self.create_account("surface-owner")
 
     def board_data_url(self, color: str = "#ffffff") -> str:

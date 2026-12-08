@@ -1,38 +1,8 @@
-import { withBase } from "../../app/js/base-path.js";
+import { createToolApi } from "../../shared/tool-api.js";
 
-const JSON_HEADERS = { "Content-Type": "application/json" };
+const { request, loadSession } = createToolApi();
 
-let csrfToken = "";
-
-async function request(method, url, payload) {
-  const headers = { ...JSON_HEADERS };
-  if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
-  const response = await fetch(withBase(url), {
-    method,
-    headers,
-    credentials: "same-origin",
-    body: payload === undefined ? undefined : JSON.stringify(payload),
-  });
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
-  }
-  if (!response.ok) {
-    const error = new Error(body?.message || body?.detail || `Request failed (${response.status})`);
-    error.status = response.status;
-    error.body = body || {};
-    throw error;
-  }
-  return body;
-}
-
-export async function loadSession() {
-  const body = await request("GET", "/api/session");
-  csrfToken = body?.csrf_token || "";
-  return body;
-}
+export { loadSession };
 
 export function loadCatalog() {
   return request("GET", "/api/prop-editor/catalog");

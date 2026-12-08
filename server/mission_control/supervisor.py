@@ -9,7 +9,6 @@ from pathlib import Path
 import json
 import logging
 import os
-import re
 import signal
 import socket
 import subprocess
@@ -19,11 +18,11 @@ import time
 import uuid
 
 from server.config import (
-    DEFAULT_LEGACY_FEATURES,
     normalize_base_path,
     selects_mission_control,
     validate_instance_id,
 )
+from server.atomic_file import atomic_write_text
 from server.instance_policy import InstancePolicyStore, WorldLimitError
 from server.mission_control.audit import McAuditLog
 from server.mission_control.config import MCConfig
@@ -86,7 +85,6 @@ def read_spawn_log_tail(spawn_config: dict[str, object] | None, limit: int = 200
 
 LOGGER = logging.getLogger("tinyrooms.mc")
 RESUME_FILE = "resume.json"
-DEFAULT_CHILD_LEGACY_FEATURES = DEFAULT_LEGACY_FEATURES
 
 
 def port_is_available(host: str, port: int) -> bool:
@@ -146,18 +144,6 @@ def same_origin_client_url(mc_base_path: str, public_host: str, instance_id: str
     return f"{_public_origin(public_host)}{same_origin_base_path(mc_base_path, instance_id)}/"
 
 
-def route_slug(name: str, taken: set[str]) -> str:
-    """Return a unique URL path segment for an instance name."""
-
-    base = re.sub(r"[^a-z0-9]+", "-", name.strip().lower()).strip("-") or "world"
-    candidate = base
-    index = 2
-    while candidate in taken:
-        candidate = f"{base}-{index}"
-        index += 1
-    return candidate
-
-
 def sanitize_child_features(raw: str) -> str:
     """Drop mission-control aliases so a spawned child stays a world server."""
 
@@ -166,14 +152,6 @@ def sanitize_child_features(raw: str) -> str:
         for part in raw.split(",")
         if part.strip() and not selects_mission_control(part)
     )
-
-
-def normalize_child_legacy_features(raw: str | None) -> str:
-    """Return the child legacy-features value, defaulting to svg-boards."""
-
-    if raw is None:
-        return DEFAULT_CHILD_LEGACY_FEATURES
-    return ",".join(part.strip() for part in raw.split(",") if part.strip())
 
 
 def _pid_alive(pid: int) -> bool:
@@ -427,12 +405,10 @@ class Supervisor:
             self._apply_port(record, allocated)
 
     def _write_identity(self, path: Path, instance_id: str, spawn_config: dict[str, object]) -> None:
-        temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps({
-            "instance_id": instance_id,
-            "spawn_config": spawn_config,
-        }, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        atomic_write_text(
+            path,
+            json.dumps({"instance_id": instance_id, "spawn_config": spawn_config}, indent=2) + "\n",
+        )
 
     def _persist_identity(self, record: InstanceRecord) -> None:
         if record.instance_dir is None or record.spawn_config is None:
@@ -491,9 +467,7 @@ class Supervisor:
                 config = data["spawn_config"]
                 if not instance_id or not isinstance(config, dict) or self._registry.get(instance_id):
                     continue
-                if "legacy_features" not in config:
-                    config["legacy_features"] = DEFAULT_CHILD_LEGACY_FEATURES
-                    self._write_identity(path, instance_id, config)
+                dirty = False
                 if "custom_stickers_path" not in config:
                     try:
                         users_raw = config.get("users_path")
@@ -506,19 +480,21 @@ class Supervisor:
                     except OSError:
                         pass
                     else:
-                        self._write_identity(path, instance_id, config)
+                        dirty = True
                 if self._config.same_origin_worlds:
                     config["host"] = self._config.instance_host
                     config["base_path"] = same_origin_base_path(self._config.base_path, instance_id)
                     config["client_url"] = same_origin_client_url(
                         self._config.base_path, self._config.public_instance_hostname, instance_id
                     )
-                    self._write_identity(path, instance_id, config)
+                    dirty = True
                 if discovered is None:
                     discovered = _scan_managed_children()
                 handle = self._adopt_restored_process(instance_id, config, discovered)
                 if handle is not None:
                     config["pid"] = handle.pid
+                    dirty = True
+                if dirty:
                     self._write_identity(path, instance_id, config)
                 record = self._registry.register_spawned(
                     instance_id=instance_id, name=str(config["name"]),
@@ -540,7 +516,6 @@ class Supervisor:
         host: str | None = None,
         port: int | None = None,
         features: str = "",
-        legacy_features: str | None = None,
         admins: str = "",
         mods: str | None = None,
         actor: str = "mission-control",
@@ -602,7 +577,6 @@ class Supervisor:
             "host": host,
             "port": allocated_port,
             "features": features,
-            "legacy_features": normalize_child_legacy_features(legacy_features),
             "admins": admins,
             "mods": mods if mods is not None else self._config.mods,
             "base_path": resolved_base_path,
@@ -666,17 +640,7 @@ class Supervisor:
         config["custom_stickers_path"] = str(resolved)
         return resolved
 
-    def _taken_routes(self, *, exclude: str | None = None) -> set[str]:
-        taken = {
-            record.base_path.lstrip("/")
-            for record in self._registry.list()
-            if record.base_path and record.instance_id != exclude
-        }
-        taken.add(self._config.admin_route)
-        return taken
-
     def _spawn_process(self, config: dict[str, object]) -> subprocess.Popen:
-        raw_legacy = config.get("legacy_features")
         stickers_path = self._ensure_custom_stickers_config(config)
         env = self._build_env(
             name=str(config["name"]),
@@ -687,9 +651,6 @@ class Supervisor:
             host=str(config["host"]),
             port=int(config["port"]),
             features=str(config.get("features") or ""),
-            legacy_features=normalize_child_legacy_features(
-                str(raw_legacy) if isinstance(raw_legacy, str) else None
-            ),
             admins=str(config.get("admins") or ""),
             mods=config.get("mods") if isinstance(config.get("mods"), str) else None,
             base_path=str(config.get("base_path") or ""),
@@ -729,7 +690,6 @@ class Supervisor:
         host: str,
         port: int,
         features: str,
-        legacy_features: str = DEFAULT_CHILD_LEGACY_FEATURES,
         admins: str = "",
         mods: str | None = None,
         base_path: str = "",
@@ -754,7 +714,6 @@ class Supervisor:
         env["TRSERVER_BASE_PATH"] = base_path
         env["TRSERVER_NEW_ACCOUNT_PASSPHRASE"] = self._config.new_account_passphrase
         env["TRSERVER_FEATURES"] = sanitize_child_features(features)
-        env["TRSERVER_LEGACY_FEATURES"] = normalize_child_legacy_features(legacy_features)
         env["TRSERVER_ADMINS"] = admins
         env["TRSERVER_MODS"] = mods if mods is not None else self._config.mods
         env["TRSERVER_MC_ENDPOINT"] = _endpoint(self._config.host, self._config.port).removeprefix("https://")
@@ -1005,47 +964,6 @@ class Supervisor:
         self._changed()
         return record
 
-    def set_legacy_features(
-        self,
-        instance_id: str,
-        *,
-        legacy_features: str,
-        actor: str = "mission-control",
-    ) -> InstanceRecord | None:
-        """Update a spawned instance's saved legacy flags and apply them."""
-
-        record = self._registry.get(instance_id)
-        if record is None or record.spawn_config is None:
-            return None
-        had_previous = "legacy_features" in record.spawn_config
-        previous = record.spawn_config.get("legacy_features")
-        normalized = normalize_child_legacy_features(legacy_features)
-        if isinstance(previous, str) and previous == normalized:
-            return record
-        record.spawn_config["legacy_features"] = normalized
-        if record.status != STATUS_STOPPED:
-            restarted = self.restart(instance_id, actor=actor)
-            if restarted is None:
-                if had_previous:
-                    record.spawn_config["legacy_features"] = previous
-                else:
-                    del record.spawn_config["legacy_features"]
-                self._persist_identity(record)
-                self._changed()
-                return None
-            self._audit.record(
-                actor, "instance.legacy_features",
-                target=instance_id, detail={"legacy_features": normalized},
-            )
-            return restarted
-        self._persist_identity(record)
-        self._audit.record(
-            actor, "instance.legacy_features",
-            target=instance_id, detail={"legacy_features": normalized},
-        )
-        self._changed()
-        return record
-
     def rename(self, instance_id: str, name: str, *, actor: str = "mission-control") -> InstanceRecord | None:
         """Rename a spawned child while preserving its direct URL and legacy route."""
 
@@ -1100,8 +1018,7 @@ class Supervisor:
 
     def _write_resume(self, entries: list[dict[str, object]]) -> None:
         path = self._resume_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"instances": entries}, indent=2) + "\n", encoding="utf-8")
+        atomic_write_text(path, json.dumps({"instances": entries}, indent=2) + "\n")
 
     def _clear_resume(self) -> None:
         try:
@@ -1159,9 +1076,6 @@ class Supervisor:
                     host=str(entry["host"]) if entry.get("host") else None,
                     port=int(entry["port"]) if entry.get("port") else None,
                     features=str(entry.get("features") or ""),
-                    legacy_features=str(entry["legacy_features"])
-                    if isinstance(entry.get("legacy_features"), str)
-                    else None,
                     admins=str(entry.get("admins") or ""),
                     mods=entry.get("mods") if isinstance(entry.get("mods"), str) else None,
                     base_path=str(entry.get("base_path") or ""),

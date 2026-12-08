@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 import sqlite3
 
-from server.commands.outcomes import PendingRoomBroadcast
+from server.events import PendingRoomBroadcast
 from server.content.worlds import WorldDefinition
 from server.protocol import peep_enter_event, peep_leave_event
 from server.services.sprite_rooms import SpriteService
@@ -23,11 +23,16 @@ def apply_move_peep(
     result: object,
     deferred: list[object],
     log: Callable[..., None],
+    direction: str = "a doorway",
+    has_open_dialog: Callable[[str], bool] | None = None,
 ) -> None:
     """Move an NPC directly between rooms and queue ordered room events."""
 
     peep_id = str(payload.get("peep_id", ""))
     destination_room_id = str(payload.get("room_id", ""))
+    if peep_id and has_open_dialog is not None and has_open_dialog(peep_id):
+        log("behavior.intent.skipped", kind="move_peep", reason="in_conversation")
+        return
     peep = world.peeps.get(peep_id)
     destination_room = world.rooms.get(destination_room_id)
     if peep is None or destination_room is None:
@@ -52,7 +57,7 @@ def apply_move_peep(
                     label=peep.label,
                     room_id=source_room_id,
                     destination_room_id=destination_room_id,
-                    direction="a doorway",
+                    direction=direction,
                 ),
             )
         )

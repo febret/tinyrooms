@@ -32,8 +32,7 @@ from server.state.migrations import DatabaseHub
 from server.state.world_state import WorldStateRepository
 
 if TYPE_CHECKING:
-    from server.commands.outcomes import PendingRoomBroadcast
-    from server.services.cards import CardService
+    from server.events import PendingRoomBroadcast
 
 
 logger = logging.getLogger(__name__)
@@ -164,12 +163,9 @@ def require_definition(
 ) -> CardDefinition:
     """Return the authored or dynamic definition for *card_id*."""
 
-    from server.services import cards as card_store
-
-    try:
-        return card_store.require_definition(catalog, card_id)
-    except ValueError:
-        pass
+    definition = catalog.cards.get(card_id)
+    if definition is not None:
+        return definition
     dynamic = get_dynamic_definition(catalog, profiles, card_id)
     if dynamic is None:
         raise ValueError(f"Unknown card '{card_id}'.")
@@ -304,7 +300,7 @@ class DynamicCardDrops:
         hub: DatabaseHub,
         profiles: ProfileRepository,
         world_state: WorldStateRepository,
-        cards: CardService,
+        cards: object,
         catalog: CardCatalog,
         rng: random.Random | None = None,
         random_func: Callable[[], float] | None = None,
@@ -348,7 +344,7 @@ class DynamicCardDrops:
         still apply.
         """
 
-        from server.commands.outcomes import PendingRoomBroadcast
+        from server.events import PendingRoomBroadcast
 
         moment = now or utc_now()
         previous = self._last_room_drop.get(room_id)
@@ -393,7 +389,7 @@ class DynamicCardDrops:
         force: bool = False,
         statuses: set[str] | None = None,
     ) -> PendingRoomBroadcast | None:
-        from server.commands.outcomes import PendingRoomBroadcast
+        from server.events import PendingRoomBroadcast
 
         for spec in STATUS_DROP_SPECS:
             if statuses is not None and spec.status not in statuses:
@@ -414,7 +410,7 @@ class DynamicCardDrops:
     def _mint_drop(
         self, room_id: str, account_id: str, variant: DropVariant
     ) -> PendingRoomBroadcast | None:
-        from server.commands.outcomes import PendingRoomBroadcast
+        from server.events import PendingRoomBroadcast
 
         base_card_id = self._base_for(variant)
         if base_card_id is None:

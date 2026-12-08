@@ -68,6 +68,14 @@ const panelLayer = $("#panel-layer");
 const editorRoot = $("#editor-dock");
 const activityLayer = $("#activity-layer");
 const activityPills = $("#activity-pills");
+const activityTitlebar = $("#activity-titlebar");
+const activityTitlebarTitle = $("#activity-window-title");
+
+/** True when an ordinary activity covers the room and its chrome. */
+function activityCoversRoom() {
+  return root.classList.contains("activity-maximized") && !root.classList.contains("onboarding");
+}
+
 const cutsceneLayer = $("#cutscene-layer");
 const authLayer = $("#auth-layer");
 const chatInput = $("#chat-input");
@@ -371,8 +379,8 @@ function connectSocket() {
       const revisions = room
         ? { layoutRevision: room.layoutRevision, environmentRevision: room.environmentRevision }
         : undefined;
-      if (envelope.event?.type === "presence.enter" || envelope.event?.type === "peep.enter"
-        || envelope.event?.type === "presence.leave" || envelope.event?.type === "peep.leave") {
+      if (!activityCoversRoom() && (envelope.event?.type === "presence.enter" || envelope.event?.type === "peep.enter"
+        || envelope.event?.type === "presence.leave" || envelope.event?.type === "peep.leave")) {
         peeps.noteMove(envelope.event);
       }
       // A world reload rebuilds prop definitions without bumping the room
@@ -1214,13 +1222,24 @@ dropTargeting = createDropController({
   onDropFlight: (stackId, screen) => cardMotion.animateDrop(stackId, screen),
 });
 const activities = createActivityManager({
-  layer: activityLayer, pillRoot: activityPills, getState: () => store.getState(),
+  layer: activityLayer, pillRoot: activityPills,
+  titlebar: {
+    root: activityTitlebar,
+    title: activityTitlebarTitle,
+    subtitle: activityTitlebar.querySelector(".activity-subtitle"),
+    min: $("#activity-minimize"),
+    close: $("#activity-close"),
+  },
+  getState: () => store.getState(),
   onActivityBridge: bridgeActivity, onCommand: sendCommand,
   onStickerConfirm: confirmSticker, onToast: toast,
   onMaximizedChange(maximized) {
     board.setActivityMaximized(maximized);
     propViewers.setPaused(maximized);
     cardViewers.setPaused(maximized);
+    targeting?.setPaused(maximized);
+    cutscenes.setSuspended(maximized);
+    if (!maximized) scheduleRender({ type: "snapshot" });
   },
 });
 multiverseView = createMultiverseView({
@@ -1296,14 +1315,6 @@ async function render(state) {
     dialogs.closeAll();
     if (revision !== renderRevision) return;
   }
-  const dialog = state.room?.dialog;
-  const dialogKey = dialog ? `${dialog.peepId}:${dialog.nodeId}:${dialog.revision}` : "";
-  if (dialog?.sound && dialogKey && dialogKey !== previousDialogKey) {
-    previousDialogKey = dialogKey;
-    playSound(dialog.sound, state.ui.soundEnabled);
-  } else if (!dialogKey) {
-    previousDialogKey = "";
-  }
   toggleAttribute(root, "auth", state.loggedIn ? "in" : "out");
   toggleAttribute(root, "sidebarSize", state.ui.sidebarSize || "normal");
   toggleAttribute(root, "toolbarSize", state.ui.toolbarSize || "normal");
@@ -1324,17 +1335,36 @@ async function render(state) {
   if (pushToTalk.disabled !== pushDisabled) pushToTalk.disabled = pushDisabled;
   cutscenes.sync();
   applyInert(state);
-  peeps.render(state);
   syncVoice(state);
+  renderTopBar(state);
+  renderAuth(state);
+  renderToasts(state);
+  renderCommandPalette(state);
+  // Iframes must not wait for room textures/models to finish loading.
+  await activities.sync(state.activities);
+  if (revision !== renderRevision) return;
+  const dialog = state.room?.dialog;
+  const dialogKey = dialog ? `${dialog.peepId}:${dialog.nodeId}:${dialog.revision}` : "";
+  if (activityCoversRoom()) {
+    // The covered room may still receive peep dialogs. Remember their identity
+    // so closing the activity does not replay sounds for dialogs no one saw.
+    previousDialogKey = dialogKey;
+    previousView = state.views.main;
+    return;
+  }
+  if (dialog?.sound && dialogKey && dialogKey !== previousDialogKey) {
+    previousDialogKey = dialogKey;
+    playSound(dialog.sound, state.ui.soundEnabled);
+  } else if (!dialogKey) {
+    previousDialogKey = "";
+  }
+  peeps.render(state);
   renderLook(state);
   renderActions(state);
   targeting?.sync(state);
   renderActionLog(state);
-  renderTopBar(state);
   statusButton.render(state);
   propActionButton.sync(state);
-  renderAuth(state);
-  renderToasts(state);
   cards.render(state);
   syncPhoneFriendSelection(state);
   if (roomChanged) playRoomSound(state);
@@ -1367,10 +1397,6 @@ async function render(state) {
   }
   previousView = state.views.main;
   syncPhoneTyping(state);
-  renderCommandPalette(state);
-  // Iframes must not wait for room textures/models to finish loading.
-  await activities.sync(state.activities);
-  if (revision !== renderRevision) return;
   await board.render(buildBoardState(state));
 }
 
@@ -1551,7 +1577,6 @@ const COALESCED_ACTIONS = new Set([
   "transport",
   "result",
   "bootstrap",
-  "profile-resync",
   "session-replaced",
 ]);
 

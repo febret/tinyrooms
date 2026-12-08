@@ -27,40 +27,7 @@ DEFAULT_CONFIG_PATH = REPO_ROOT / "multiworld.json"
 DEFAULT_MC_PORT = 8001
 DEFAULT_MC_PORT_MIN = 5100
 DEFAULT_MC_PORT_MAX = 5199
-DEFAULT_WORLD_FEATURES = (
-    "dev_sample_activity,world-editor,card-database,prop-editor,"
-    "cutscene-catalog,asset-bakery"
-)
-DEFAULT_WORLD_PORTS = {
-    "tutorial": 5100,
-    "scammon-academia": 5101,
-    "tiny-arcade": 5102,
-    "tinytown": 5103,
-    "tiny-backrooms": 5104,
-    "tiny-vault": 5105,
-    "bobs-burgers": 5106,
-    "brainrot-borgo": 5107,
-}
-DEFAULT_INSTANCE_IDS = {
-    "tutorial": "tutorial-1",
-    "scammon-academia": "scammon-1",
-    "tiny-arcade": "arcade-1",
-    "tinytown": "tinytown-1",
-    "tiny-backrooms": "backrooms-1",
-    "tiny-vault": "vault-1",
-    "bobs-burgers": "bobs-1",
-    "brainrot-borgo": "brainrot-1",
-}
-LEGACY_PORT_ENV = {
-    "tutorial": "TUTORIAL_PORT",
-    "scammon-academia": "SCAMMON_PORT",
-    "tiny-arcade": "ARCADE_PORT",
-    "tinytown": "TINYTOWN_PORT",
-    "tiny-backrooms": "BACKROOMS_PORT",
-    "tiny-vault": "VAULT_PORT",
-    "bobs-burgers": "BOBS_PORT",
-    "brainrot-borgo": "BRAINROT_PORT",
-}
+DEFAULT_WORLD_FEATURES = "world-editor,prop-editor"
 _ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 
 
@@ -130,11 +97,7 @@ def _parse_port(value: Any, context: str) -> int:
 
 def _port_env_names(world_id: str) -> tuple[str, ...]:
     suffix = re.sub(r"[^A-Z0-9]+", "_", world_id.upper()).strip("_")
-    names = [f"MULTIWORLD_{suffix}_PORT"]
-    legacy = LEGACY_PORT_ENV.get(world_id)
-    if legacy is not None:
-        names.append(legacy)
-    return tuple(names)
+    return (f"MULTIWORLD_{suffix}_PORT",)
 
 
 def _enabled(entry: Any, index: int) -> bool:
@@ -328,8 +291,6 @@ def load_multiworld_config(
         if port is None:
             if explicit_port is not None:
                 port = _parse_port(explicit_port, f"worlds[{index}].port")
-            elif world_id in DEFAULT_WORLD_PORTS:
-                port = DEFAULT_WORLD_PORTS[world_id]
             else:
                 port = _next_available_port(used_ports)
         if port in used_ports:
@@ -339,7 +300,7 @@ def load_multiworld_config(
         instance_id = (
             configured_instance.strip()
             if isinstance(configured_instance, str)
-            else DEFAULT_INSTANCE_IDS.get(world_id, f"{world_id}-1")
+            else f"{world_id}-1"
         )
         if instance_id in used_instances:
             raise MultiworldConfigError(f"Instance id '{instance_id}' appears more than once.")
@@ -646,8 +607,6 @@ def main(argv: list[str] | None = None) -> int:
                         bind_host,
                         "--port",
                         str(spec.port),
-                        "--legacy-features",
-                        "svg-boards",
                     ],
                     cwd=REPO_ROOT,
                     env=world_env,

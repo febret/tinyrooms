@@ -6,9 +6,10 @@ import random
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from server.content.levels import DEFAULT_MAX_EQUIPPED
+from server.content.gameplay import DEFAULT_MAX_EQUIPPED
 from server.content.worlds import PropInstanceDefinition, WorldDefinition
 from server.profiles import AccountRecord, InventoryStack, ProfileRepository
+from server.services.prop_lookup import resolve_visible_prop
 from server.services.cards import auto_equip_new_stacks, grant_card_to_inventory
 from server.state.migrations import DatabaseHub
 from server.state.world_state import WorldStateRepository
@@ -78,25 +79,14 @@ class ContainerService:
         self._rng = rng or random.Random()
 
     def _container(self, room_id: str, prop_instance_id: str) -> PropInstanceDefinition:
-        room = self._world.rooms.get(room_id)
-        if room is None:
-            raise ValueError("That room does not exist.")
-        prop = None
-        if self._layout is not None:
-            prop = next(
-                (
-                    candidate
-                    for candidate in self._layout.effective_props(room_id)
-                    if candidate.id == prop_instance_id
-                ),
-                None,
-            )
-        if prop is None:
-            prop = room.props.get(prop_instance_id)
-        if prop is None:
-            raise ValueError("That container is not in this room.")
-        if self._environment is not None:
-            self._environment.require_prop_target(room_id, prop.id, prop.prop_id)
+        prop = resolve_visible_prop(
+            self._world,
+            room_id,
+            prop_instance_id,
+            layout=self._layout,
+            environment=self._environment,
+            kind_label="container",
+        )
         definition = self._world.props[prop.prop_id]
         if definition.behavior != "container":
             raise ValueError("That prop is not a container.")

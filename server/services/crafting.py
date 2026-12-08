@@ -10,6 +10,7 @@ from server.content.gameplay import GameplayContent
 from server.content.recipes import RecipeDefinition
 from server.content.worlds import PropInstanceDefinition, WorldDefinition
 from server.profiles import AccountRecord, InventoryStack, ProfileRepository
+from server.services.prop_lookup import resolve_visible_prop
 from server.services.cards import auto_equip_new_stacks, grant_card_to_inventory
 from server.services.inventory import InventoryService
 from server.services.stats import StatsService
@@ -108,25 +109,14 @@ class CraftingService:
         )
 
     def _prop(self, room_id: str, prop_instance_id: str) -> PropInstanceDefinition:
-        room = self._world.rooms.get(room_id)
-        if room is None:
-            raise ValueError("That room does not exist.")
-        prop = None
-        if self._layout is not None:
-            prop = next(
-                (
-                    candidate
-                    for candidate in self._layout.effective_props(room_id)
-                    if candidate.id == prop_instance_id
-                ),
-                None,
-            )
-        if prop is None:
-            prop = room.props.get(prop_instance_id)
-        if prop is None:
-            raise ValueError("That crafting station is not in this room.")
-        if self._environment is not None:
-            self._environment.require_prop_target(room_id, prop.id, prop.prop_id)
+        prop = resolve_visible_prop(
+            self._world,
+            room_id,
+            prop_instance_id,
+            layout=self._layout,
+            environment=self._environment,
+            kind_label="crafting station",
+        )
         if self._world.props[prop.prop_id].behavior != "crafting":
             raise ValueError("That prop is not a crafting station.")
         return prop

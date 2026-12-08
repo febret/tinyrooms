@@ -56,6 +56,7 @@ export function createServerManager(container, ctx) {
         state.detail = null;
         if (state.timer) window.clearInterval(state.timer);
         await refreshList();
+        schedule();
         return;
       }
       throw error;
@@ -180,8 +181,7 @@ export function createServerManager(container, ctx) {
       field("Name (optional)", el("input", { name: "name" })),
       field("Host (optional)", el("input", { name: "host", placeholder: "configured default" })),
       field("Port (optional)", el("input", { name: "port", type: "number", placeholder: "auto" })),
-      field("Features (optional)", el("input", { name: "features", placeholder: "dev_sample_activity" })),
-      field("Legacy features", el("input", { name: "legacy_features", value: "svg-boards", placeholder: "svg-boards" })),
+      field("Features (optional)", el("input", { name: "features", placeholder: "world-editor" })),
       field("Admins (optional)", el("input", { name: "admins", placeholder: "siteadmin" })),
       field("Mods (optional)", el("input", { name: "mods", placeholder: "*" })),
       el("div", { class: "row" }, el("button", { class: "primary", type: "submit", text: "Start instance" })),
@@ -198,7 +198,7 @@ export function createServerManager(container, ctx) {
     const data = new FormData(form);
     const payload = {};
     for (const [key, value] of data.entries()) {
-      if (value !== "" || key === "legacy_features") payload[key] = key === "port" ? Number(value) : value;
+      if (value !== "") payload[key] = key === "port" ? Number(value) : value;
     }
     if (!payload.world) {
       ctx.setBanner("Choose a world definition first.");
@@ -252,7 +252,6 @@ export function createServerManager(container, ctx) {
         info("World", detail.world.label || detail.world.id || "—"),
         detail.source === "spawned" ? info("Version", versionSelect(detail)) : info("Version", versionLabel(detail)),
         info("Version hash", el("span", { class: "path", text: versionHash(detail) })),
-        detail.source === "spawned" ? info("Legacy features", legacySelect(detail)) : info("Legacy features", "—"),
         info("Uptime", formatUptime(detail.uptime_seconds)),
         info("Users online", String(detail.users_online)),
         info("Rooms", stats.rooms !== undefined ? String(stats.rooms) : "—"),
@@ -325,43 +324,6 @@ export function createServerManager(container, ctx) {
     const select = control.querySelector("select");
     if (select) select.addEventListener("click", (event) => event.stopPropagation());
     return el("td", {}, control);
-  }
-
-  function legacyLabel(server) {
-    return typeof server.legacy_features === "string" && server.legacy_features !== ""
-      ? server.legacy_features
-      : "Disabled";
-  }
-
-  function legacySelect(server) {
-    const current = typeof server.legacy_features === "string" ? server.legacy_features : "svg-boards";
-    const options = [
-      el("option", { value: "svg-boards", selected: current === "svg-boards", text: "svg-boards (legacy whiteboards)" }),
-      el("option", { value: "", selected: current === "", text: "Disabled" }),
-    ];
-    if (current !== "svg-boards" && current !== "") {
-      options.unshift(el("option", { value: current, selected: true, text: `Current: ${current}` }));
-    }
-    const select = el("select", {
-      "aria-label": `Legacy features for ${server.name}`,
-      onchange: (event) => {
-        setLegacyFeatures(server, event.target.value).catch(showError);
-      },
-    }, options);
-    return el("div", { class: "stack" }, [
-      el("span", { text: legacyLabel(server) }),
-      select,
-    ]);
-  }
-
-  async function setLegacyFeatures(server, legacyFeatures) {
-    await api.post(`/api/mission-control/servers/${server.instance_id}/legacy-features`, { legacy_features: legacyFeatures });
-    if (state.selectedId === server.instance_id) {
-      await refreshDetail();
-    } else {
-      await refreshList();
-    }
-    ctx.setBanner(`Updating legacy features for ${server.name}; restarting.`);
   }
 
   function gridActions(server) {
@@ -438,6 +400,7 @@ export function createServerManager(container, ctx) {
       if (state.timer) window.clearInterval(state.timer);
     }
     await refreshList();
+    schedule();
     ctx.setBanner("Instance deleted.");
   }
 
@@ -562,6 +525,7 @@ export function createServerManager(container, ctx) {
       state.replacementId = "";
       if (state.timer) window.clearInterval(state.timer);
       await refreshList();
+      schedule();
       ctx.setBanner(replacement ? `Instance deleted; ${data.reassigned || 0} player(s) reassigned.` : "Instance deleted.");
     } catch (error) {
       ctx.setBanner(error.message);

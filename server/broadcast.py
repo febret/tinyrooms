@@ -2,17 +2,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import Any
 
 from server.protocol import encode_envelope, room_event_envelope
 
 
-if TYPE_CHECKING:
-    from server.app import RuntimeState
-
-
 async def broadcast_room_event(
-    runtime: RuntimeState,
+    runtime: Any,
     *,
     room_id: str,
     event: dict[str, object],
@@ -42,7 +38,7 @@ async def broadcast_room_event(
             continue
 
 
-async def deliver_behavior_result(runtime: RuntimeState, result: object | None) -> None:
+async def deliver_behavior_result(runtime: Any, result: object | None) -> None:
     """Broadcast room events and route private events produced by behaviors."""
 
     if result is None:

@@ -202,10 +202,6 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run the Tinyrooms Milestone 1 backend.")
     parser.add_argument("--host", help="Override TRSERVER_HOST for this run.")
     parser.add_argument("--port", type=int, help="Override TRSERVER_PORT for this run.")
-    parser.add_argument(
-        "--legacy-features",
-        help="Comma-separated legacy compatibility flags; use svg-boards for pre-image vector whiteboards.",
-    )
     parser.add_argument("--certfile", help="Use an existing PEM certificate file.")
     parser.add_argument("--keyfile", help="Use an existing PEM key file.")
     parser.add_argument(
@@ -247,8 +243,6 @@ def main() -> int:
             env_values["TRSERVER_HOST"] = args.host
         if args.port:
             env_values["TRSERVER_PORT"] = str(args.port)
-        if args.legacy_features:
-            env_values["TRSERVER_LEGACY_FEATURES"] = args.legacy_features
         if args.options:
             env_values["TRSERVER_OPTIONS_PATH"] = args.options
         return check_world_startup(env_values)
@@ -268,8 +262,6 @@ def main() -> int:
                 env_values["TRSERVER_HOST"] = args.host
             if args.port:
                 env_values["TRSERVER_PORT"] = str(args.port)
-            if args.legacy_features:
-                env_values["TRSERVER_LEGACY_FEATURES"] = args.legacy_features
             if args.options:
                 env_values["TRSERVER_OPTIONS_PATH"] = args.options
             config = load_config(env=env_values)

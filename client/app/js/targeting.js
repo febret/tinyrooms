@@ -6,6 +6,22 @@ export function createTargetingController({ board, boardFrame, getState, store, 
   if (button) button.onclick = confirm;
   let preview = null;
   let frame = 0;
+  let paused = false;
+
+  function stopLoop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    if (button) button.hidden = true;
+  }
+
+  /** Suspend the preview loop while another surface owns the screen. */
+  function setPaused(value) {
+    const next = Boolean(value);
+    if (next === paused) return;
+    paused = next;
+    if (paused) stopLoop();
+    else sync(getState());
+  }
 
   function eligibleKind(state) {
     const stack = findInventoryCard(state, state.ui.targeting?.stackId);
@@ -91,12 +107,11 @@ export function createTargetingController({ board, boardFrame, getState, store, 
 
   /** Keep the preview line in sync with the store and the moving camera. */
   function sync(state) {
+    if (paused) return;
     const targeting = state.ui.targeting;
     if (!targeting || !eligibleKind(state)) {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
+      stopLoop();
       preview = null;
-      if (button) button.hidden = true;
       if (targeting && !eligibleKind(state)) store.dispatch({ type: "cancel-targeting", restoreSelection: false });
       return;
     }
@@ -106,6 +121,7 @@ export function createTargetingController({ board, boardFrame, getState, store, 
 
   function tick() {
     frame = 0;
+    if (paused) return;
     const state = getState();
     if (!state.ui.targeting) {
       preview = null;
@@ -116,5 +132,5 @@ export function createTargetingController({ board, boardFrame, getState, store, 
     frame = requestAnimationFrame(tick);
   }
 
-  return { handle, sync };
+  return { handle, sync, setPaused };
 }

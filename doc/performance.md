@@ -128,12 +128,13 @@ directly.
 
 ### Occlusion, orbit, and mobile quality
 
-The board still diffs server state while an activity owns the screen, but it
-does not advance or draw frames behind a maximized activity window. The
-activity manager reports maximize/minimize/close through
-`.activity-maximized`, and the board resumes with one fitted frame. The same
-signal pauses the small prop/card WebGL preview loops, which previously drew
-every frame even when idle.
+The board does not advance, draw, or diff server state while an activity owns
+the screen. The activity manager reports open/minimize/close through
+`.activity-maximized`; the room scene stays resident, and the board resumes
+with one diffed frame when the activity closes or is minimized. The same signal
+pauses the small prop/card WebGL preview loops, which previously drew every
+frame even when idle, and makes the shell skip room-side rendering while only
+the toolbar title bar, settings, toasts, and global dialogs remain live.
 
 Camera yaw orbiting is quantized to 5° steps: a drag only draws when it crosses
 a step, and the final settled camera snaps to the grid. Pitch and zoom remain

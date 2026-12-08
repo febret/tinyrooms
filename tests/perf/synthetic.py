@@ -20,7 +20,6 @@ from server.profiles import ProfileRepository
 from server.services.activities import ActivityService
 from server.services.cards import CardService
 from server.services.environment import EnvironmentService
-from server.services.room_effects import RoomEffectService
 from server.services.rooms import RoomService
 from server.services.stats import StatsService
 from server.state.migrations import DatabaseHub, ensure_profile_database, ensure_world_database
@@ -96,7 +95,6 @@ class SyntheticRuntime:
         self.cards = CardService(hub, profiles, world_state, self.catalog, WORLD_ID, {})
         self.stats = StatsService(hub, profiles, self.catalog, self.content, WORLD_ID)
         self.environment = EnvironmentService(hub, self.world, world_state)
-        self.room_effects = RoomEffectService()
         self.rooms = RoomService(
             hub=hub,
             profiles=profiles,
@@ -107,7 +105,6 @@ class SyntheticRuntime:
             world=self.world,
             stats=self.stats,
             environment=self.environment,
-            room_effects=self.room_effects,
         )
         return self.rooms
 

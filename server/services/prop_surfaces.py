@@ -10,7 +10,6 @@ from server.content.surface_props import (
     DEFAULT_SIGN_SURFACE,
     DEFAULT_WHITEBOARD_FRAME,
     DEFAULT_WHITEBOARD_SURFACE,
-    rasterize_legacy_whiteboard,
     validate_sign_text,
     validate_whiteboard,
     validate_whiteboard_frame,
@@ -80,12 +79,9 @@ class PropSurfaceService:
         self,
         hub: DatabaseHub,
         image_store: WhiteboardImageStore | None = None,
-        *,
-        allow_legacy_whiteboards: bool = False,
     ) -> None:
         self._hub = hub
         self._images = image_store
-        self._allow_legacy_whiteboards = allow_legacy_whiteboards
         self._default_cache: dict[tuple[str, str], tuple[str, dict[str, object]]] = {}
 
     def get(
@@ -186,18 +182,6 @@ class PropSurfaceService:
             connection=connection,
         )
 
-    def materialize_whiteboard(
-        self, raw_content: object, *, allow_legacy: bool | None = None
-    ) -> dict[str, object]:
-        """Convert generated or legacy content into canonical image-backed content.
-
-        Pass ``allow_legacy=True`` for first-party generated art, which always
-        converts. Reading pre-existing legacy client data defaults to the
-        ``svg-boards`` compatibility flag.
-        """
-
-        return self._prepare_whiteboard_content(raw_content, allow_legacy=allow_legacy)
-
     def is_locked(self, room_id: str, instance_id: str) -> bool:
         """Return whether a stored surface is locked against content edits."""
 
@@ -208,20 +192,13 @@ class PropSurfaceService:
             ).fetchone()
         return bool(row is not None and row["locked"])
 
-    def _prepare_whiteboard_content(
-        self, raw_content: object, *, allow_legacy: bool | None = None
-    ) -> dict[str, object]:
-        """Convert an upload, asset reference, or legacy board into canonical content."""
+    def _prepare_whiteboard_content(self, raw_content: object) -> dict[str, object]:
+        """Convert an upload or asset reference into canonical content."""
 
-        legacy_allowed = self._allow_legacy_whiteboards if allow_legacy is None else allow_legacy
         if not isinstance(raw_content, dict):
             raise ValueError("Whiteboard content must be an object.")
         if "strokes" in raw_content or "texts" in raw_content:
-            if not legacy_allowed:
-                raise ValueError("Legacy vector whiteboards require --legacy-features svg-boards.")
-            image = rasterize_legacy_whiteboard(raw_content)
-            frame = validate_whiteboard_frame(raw_content.get("frame"))
-            return self._store_upload(image, frame)
+            raise ValueError("Legacy vector whiteboards are no longer supported.")
         if "image" in raw_content:
             frame = validate_whiteboard_frame(raw_content.get("frame"))
             return self._store_upload(raw_content["image"], frame)

@@ -136,7 +136,7 @@ def load_world_fx():
     return load_effect_catalog(REPO_ROOT / "data" / "fx")
 
 
-def load_test_world(world_path: Path, card_ids: set[str] | None = None, *, allow_legacy_whiteboards: bool = False):
+def load_test_world(world_path: Path, card_ids: set[str] | None = None):
     """Load a world definition with core + mod activities and props applied."""
 
     from server.config import KNOWN_FEATURES
@@ -158,7 +158,6 @@ def load_test_world(world_path: Path, card_ids: set[str] | None = None, *, allow
         enabled_mods=frozenset(repo_mods()),
         fx_root=REPO_ROOT / "data" / "fx",
         extra_recipes=catalog.recipes,
-        allow_legacy_whiteboards=allow_legacy_whiteboards,
     )
 
 
@@ -246,8 +245,7 @@ class ServiceTestCase(unittest.TestCase):
 class RuntimeTestCase(unittest.TestCase):
     """Provide an isolated app, profile directory, and world-state database."""
 
-    features = "dev_sample_activity"
-    legacy_features = ""
+    features = "prop-editor"
     mods = "core-boards"
     world_path: Path | None = None
     shared_content: Path | None = None
@@ -261,7 +259,6 @@ class RuntimeTestCase(unittest.TestCase):
             "TRSERVER_WORLD_PATH": str(self.world_path or (REPO_ROOT / "worlds" / "tutorial")),
             "TRSERVER_WORLDSTATE_PATH": str(self.runtime_path / "worldstate.sqlite3"),
             "TRSERVER_FEATURES": self.features,
-            "TRSERVER_LEGACY_FEATURES": self.legacy_features,
             "TRSERVER_MODS": self.mods,
             "TRSERVER_TIMEZONE": "UTC",
             "TRSERVER_HOST": "testserver",

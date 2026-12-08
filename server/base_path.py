@@ -83,7 +83,7 @@ def render_html(
 ) -> Response:
     """Serve *path* as HTML, injecting the base path when one is configured."""
 
-    if not base_path or not media_type.startswith(_MIME_HTML):
+    if not base_path or media_type is None or not media_type.startswith(_MIME_HTML):
         return FileResponse(path, media_type=media_type, headers=headers)
     text = path.read_text(encoding="utf-8")
     return HTMLResponse(inject_base_path(text, base_path, document_path), headers=headers)

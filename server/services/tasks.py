@@ -16,7 +16,6 @@ from server.content.tasks import TaskDefinition, TaskReward, TaskStep
 from server.game_time import game_date, today_in
 from server.profiles import ProfileRepository
 from server.security import utc_now
-from server.services.task_feedback import TaskChange
 from server.state.migrations import DatabaseHub
 
 
@@ -148,6 +147,20 @@ def _reward_from_payload(payload: dict[str, object]) -> TaskReward:
     raw_props = payload.get("props")
     props = tuple(str(prop_id) for prop_id in raw_props) if isinstance(raw_props, list) else ()
     return TaskReward(kudos=max(0, kudos), cards=cards, props=props)
+
+
+
+@dataclass(frozen=True, slots=True)
+class TaskChange:
+    """One observable change to an account's task progress."""
+
+    account_id: str
+    task_id: str
+    task_title: str
+    kind: str
+    step_id: str | None = None
+    step_title: str | None = None
+    memory_texts: tuple[str, ...] = ()
 
 
 class TaskService:

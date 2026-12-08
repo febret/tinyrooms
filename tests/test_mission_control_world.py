@@ -176,7 +176,7 @@ class WorldMcApiTests(unittest.TestCase):
             "TRSERVER_WORLD_PATH": str(REPO_ROOT / "worlds" / "tutorial"),
             "TRSERVER_WORLDSTATE_PATH": str(root / "worldstate.sqlite3"),
             "TRSERVER_USERS_PATH": str(root / "users"),
-            "TRSERVER_FEATURES": "dev_sample_activity",
+            "TRSERVER_FEATURES": "prop-editor",
             "TRSERVER_MODS": "core-boards",
             "TRSERVER_ADMINS": "mcadmin",
             "TRSERVER_HOST": "127.0.0.1",

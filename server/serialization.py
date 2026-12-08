@@ -10,7 +10,7 @@ from server.services.stickers import decode_design
 
 
 if TYPE_CHECKING:
-    from server.app import RuntimeState
+    from server.runtime_state import RuntimeState
 
 
 def serialize_account(runtime: RuntimeState, account: AccountRecord) -> dict[str, object]:
@@ -65,7 +65,7 @@ def serialize_account(runtime: RuntimeState, account: AccountRecord) -> dict[str
         "pinned_peeps": list(user_profile.pinned_peeps),
         "friends": friends.as_dict(),
         "phone_unread": phone_unread,
-        "starred_tracks": runtime.chiptune_stars.starred(account.id),
+        "starred_tracks": runtime.profiles.starred_tracks(account.id),
         "packs": [preview.as_dict() for preview in runtime.shop.packs()],
         # Persisted user-profile preference for displaying the action log.
         "show_activity_log": user_profile.show_activity_log,

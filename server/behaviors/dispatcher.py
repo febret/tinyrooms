@@ -18,10 +18,9 @@ from server.behaviors.intents import BehaviorIntentMixin, BehaviorResult
 from server.behaviors.loader import BehaviorAttachment, BehaviorScripts, builtin_behavior_script
 from server.content.cards import CardCatalog
 from server.content.common import ContentError
-from server.content.levels import DEFAULT_MAX_EQUIPPED
+from server.content.gameplay import DEFAULT_MAX_EQUIPPED
 from server.content.worlds import WorldDefinition
 from server.profiles import ProfileRepository
-from server.protocol import peep_enter_event, peep_leave_event
 from server.security import utc_now
 from server.services import dynamic_cards as dynamic_card_store
 from server.services.sprite_rooms import SpriteService
@@ -53,7 +52,7 @@ class BehaviorDispatcher(BehaviorIntentMixin):
         environment: object | None = None,
         peep_states: NpcPeepStateRepository | None = None,
         world_state: object | None = None,
-        prop_states: object | None = None,
+        prop_runtime: object | None = None,
         sprites: SpriteService | None = None,
         equipped_caps: dict[int, int] | None = None,
         loader: object | None = None,
@@ -76,7 +75,7 @@ class BehaviorDispatcher(BehaviorIntentMixin):
         self._environment = environment
         self._peep_states = peep_states
         self._world_state = world_state
-        self._prop_states = prop_states
+        self._prop_runtime = prop_runtime
         self._sprites = sprites
         self._equipped_caps = equipped_caps or {}
         self._loader = loader
@@ -153,11 +152,7 @@ class BehaviorDispatcher(BehaviorIntentMixin):
         return peep.room_id if peep is not None else None
 
     def _room_attachments_for(self, room_id: str) -> list[BehaviorAttachment]:
-        attachments = [
-            attachment
-            for attachment in self._scripts.room_attachments.get(room_id, ())
-            if attachment.namespace != "peep"
-        ]
+        attachments = list(self._scripts.room_attachments.get(room_id, ()))
         seen = {(attachment.script_id, attachment.instance_id) for attachment in attachments}
         for attachment in self._scripts.peep_attachments.values():
             identity = (attachment.script_id, attachment.instance_id)

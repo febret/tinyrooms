@@ -72,9 +72,6 @@ class MCConfig:
     # Extra Origin allowlist entries; the first also supplies the public entry
     # origin. Direct-world URLs share its hostname so player cookies span ports.
     public_origins: tuple[str, ...] = ()
-    # Legacy parsed settings only: no runtime nginx management/reload uses these.
-    nginx_conf_path: Path | None = None
-    nginx_reload_command: str | None = None
     # Script relaunched after MC exits for Reboot; absence disables that action.
     keepalive_path: Path | None = None
     # Default bind for new worlds, separate from their advertised public hostname.
@@ -109,22 +106,6 @@ class MCConfig:
         """Return the hostname advertised for direct world connections."""
 
         return self.instance_public_hostname or urlparse(self.public_origin).hostname or "127.0.0.1"
-
-    @property
-    def admin_route(self) -> str:
-        """Return the URL path segment the mission-control UI is served under."""
-
-        return self.base_path.lstrip("/") or "mission-control"
-
-    @property
-    def server_name(self) -> str:
-        """Return the public hostname used in the generated nginx config."""
-
-        for origin in self.public_origins:
-            hostname = urlparse(origin).hostname
-            if hostname:
-                return hostname
-        return self.host
 
     @property
     def shared_worlds_root(self) -> Path:
@@ -276,9 +257,6 @@ def load_mc_config(
     base_path = normalize_base_path(values.get("TRSERVER_MC_BASE_PATH", ""))
     public_origins = parse_origins(values.get("TRSERVER_MC_PUBLIC_ORIGIN", ""))
 
-    nginx_conf_raw = values.get("TRSERVER_MC_NGINX_CONF", "").strip()
-    nginx_conf_path = Path(nginx_conf_raw).expanduser() if nginx_conf_raw else None
-    nginx_reload_command = values.get("TRSERVER_MC_NGINX_RELOAD", "").strip() or None
     same_origin_worlds = parse_bool(values.get("TRSERVER_MC_SAME_ORIGIN_WORLDS", "0"))
     world_map_raw = values.get("TRSERVER_MC_WORLD_MAP", "").strip()
     world_map_path = Path(world_map_raw).expanduser() if world_map_raw else None
@@ -380,8 +358,6 @@ def load_mc_config(
         world_map_path=world_map_path,
         world_map_reload_command=world_map_reload_command,
         public_origins=public_origins,
-        nginx_conf_path=nginx_conf_path,
-        nginx_reload_command=nginx_reload_command,
         keepalive_path=keepalive_path,
         instance_host=instance_host,
         instance_public_hostname=instance_public_hostname,

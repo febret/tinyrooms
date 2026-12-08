@@ -8,16 +8,15 @@ import mimetypes
 import re
 
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from server.base_path import render_html
 from server.config import ConfigError, ensure_contained
 from server.routes.common import get_runtime
-from server.routes.html_pages import render_fallback_activity
 from server.security import SESSION_COOKIE
 
 if TYPE_CHECKING:
-    from server.app import RuntimeState
+    from server.runtime_state import RuntimeState
 
 
 # `mimetypes` has no entry for splat formats. SPZ is a gzip-compressed binary
@@ -26,6 +25,22 @@ _ASSET_MEDIA_TYPES = {
     ".spz": "application/octet-stream",
     ".ply": "application/octet-stream",
 }
+
+
+def render_fallback_activity(kind: str) -> HTMLResponse:
+    """Render the placeholder page for a cutscene-less activity directory."""
+
+    title = html.escape(kind.replace("-", " ").title())
+    body = f"""<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{title}</title></head>
+<body style="font-family:sans-serif;padding:1rem">
+  <h1>{title}</h1>
+  <p>Fallback activity page for <code>{title}</code>.</p>
+  <p>This route is ready for the real activity files under <code>activities\\{html.escape(kind)}</code>.</p>
+</body>
+</html>"""
+    return HTMLResponse(body)
 
 
 def _asset_media_type(path: Path) -> str | None:
@@ -119,6 +134,14 @@ def register_static_routes(app: FastAPI) -> None:
         if candidate.is_file():
             return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
         raise HTTPException(status_code=404, detail="App file not found.")
+
+    @app.get("/shared/{requested_path:path}")
+    async def shared_tool_files(requested_path: str, request: Request) -> Response:
+        runtime = get_runtime(request)
+        candidate = _safe_path(runtime.config.client_path / "shared", requested_path)
+        if candidate.is_file():
+            return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
+        raise HTTPException(status_code=404, detail="Shared tool file not found.")
 
     @app.get("/activities/{activity_name}/")
     async def activity_index(activity_name: str, request: Request) -> Response:

@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, replace
 import sqlite3
 import logging
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from server.content.cards import (
     NON_EQUIP_TYPES,
@@ -15,15 +15,20 @@ from server.content.cards import (
     card_asset_url,
     card_background_url,
 )
-from server.content.levels import DEFAULT_MAX_EQUIPPED
+from server.content.gameplay import DEFAULT_MAX_EQUIPPED
 from server.content.sounds import sounds_payload
 from server.profiles import AccountRecord, InventoryStack, ProfileRepository
 from server.services import dynamic_cards as dynamic_card_store
 from server.state.migrations import DatabaseHub
 from server.state.world_state import ContainerCardStack, RoomCardStack, WorldStateRepository
 
-if TYPE_CHECKING:
-    from server.services.pricing import CardPricingService
+
+class PricingView(Protocol):
+    """The subset of card pricing that inventory helpers depend on."""
+
+    def sell_value(self, definition: CardDefinition) -> int: ...
+
+    def is_sellable(self, definition: CardDefinition) -> bool: ...
 
 
 logger = logging.getLogger(__name__)
@@ -145,7 +150,7 @@ class CardService:
         catalog: CardCatalog,
         world_id: str,
         equipped_caps: dict[int, int] | None = None,
-        pricing: CardPricingService | None = None,
+        pricing: PricingView | None = None,
         environment: object | None = None,
     ) -> None:
         self._hub = hub

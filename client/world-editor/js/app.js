@@ -12,7 +12,6 @@ import { createBoardView } from "./board-view.js";
 import { loadBoardDesigns } from "../../app/js/board/board-designs/registry.js";
 import { createStore } from "./store.js";
 import { escapeHtml, parseCsv, parseJson, numberOr, textToActions, uniqueId } from "./util.js";
-import { roomQualityReport } from "./quality.js";
 import { applyDialogGraphChanges, dialogGraph, removeRoom } from "./graph-model.js";
 import { createGraphView } from "./graph-view.js";
 import { createGridMapView } from "./grid-map-view.js";
@@ -243,12 +242,11 @@ function render() {
   if (!state.draft) return;
   renderToolbar(state);
   renderTabs(state);
-  const quality = roomQualityReport(state.draft, state.catalog);
   elements.rooms.innerHTML = `
     <div class="search-row">
       <input type="search" id="room-search" placeholder="Search rooms" aria-label="Search rooms" value="${escapeHtml(roomFilter)}">
     </div>
-    <div id="room-list-host">${renderRoomList(state.draft, state.selection, roomFilter, quality)}</div>
+    <div id="room-list-host">${renderRoomList(state.draft, state.selection, roomFilter)}</div>
     <button type="button" class="quiet" data-room-add>Add room</button>
   `;
   const roomId = currentRoomId();
@@ -345,7 +343,7 @@ function renderToolbar(state) {
   `;
 }
 
-const TABS = ["board", "peeps", "tasks", "recipes", "activities", "environment"];
+const TABS = ["board", "peeps", "tasks", "recipes", "activities", "environment", "cards"];
 
 function renderTabs(state) {
   elements.tabs.innerHTML = TABS.map(tab => `
@@ -367,9 +365,42 @@ function renderSystems(state) {
       return renderActivities(state.draft);
     case "environment":
       return renderEnvironment(state.draft);
+    case "cards":
+      return renderCardDatabase(state.catalog?.card_database);
     default:
       return "";
   }
+}
+
+function renderCardDatabase(database) {
+  if (!database) return '<p class="empty-state">Card database unavailable.</p>';
+  const cards = database.cards || [];
+  const packs = database.packs || [];
+  const recipes = database.recipes || [];
+  const errors = database.errors || [];
+  const packMarkup = packs.length
+    ? `<section class="card-db-section"><h3>Packs</h3><div class="pack-list">${packs.map(pack => `
+        <article class="pack-card"><h4>${escapeHtml(pack.label)}</h4><p>${escapeHtml(pack.description || "")}</p>
+        <p class="detail-line">${pack.cards.length} cards · ${escapeHtml(pack.source)}</p></article>`).join("")}</div></section>`
+    : "";
+  const recipeMarkup = recipes.length
+    ? `<section class="card-db-section"><h3>Recipes</h3><div class="recipe-list">${recipes.map(recipe => `
+        <article class="recipe-card"><h4>${escapeHtml(recipe.label)}</h4><p>${escapeHtml(recipe.description || "")}</p>
+        <p class="detail-line">In: ${recipe.ingredients.map(item => `${escapeHtml(item.card_id)}×${item.quantity}`).join(", ") || "—"}</p>
+        <p class="detail-line">Out: ${recipe.output.map(item => `${escapeHtml(item.card_id)}×${item.quantity}`).join(", ") || "—"}</p></article>`).join("")}</div></section>`
+    : "";
+  const errorMarkup = errors.length
+    ? `<section class="card-db-section"><h3>Reference and validation notes</h3><ul class="error-list">${errors.map(error => `
+        <li><code>${escapeHtml(error.scope)}:${escapeHtml(error.id)}</code> ${escapeHtml(error.message)}</li>`).join("")}</ul></section>`
+    : "";
+  return `
+    <p class="empty-state">${cards.length} cards in this world.</p>
+    <div class="card-catalog card-grid">${cards.map(card => `
+      <article class="card-db-card"><h4>${escapeHtml(card.label || card.id)}</h4>
+      <p class="detail-line"><code>${escapeHtml(card.id)}</code></p>
+      <p>${escapeHtml(card.description || "")}</p></article>`).join("")}</div>
+    ${packMarkup}${recipeMarkup}${errorMarkup}
+  `;
 }
 
 function renderPeepsList(state) {
@@ -950,7 +981,7 @@ document.addEventListener("input", event => {
   if (event.target?.id === "room-search") {
     roomFilter = event.target.value;
     const host = document.getElementById("room-list-host");
-    if (host) host.innerHTML = renderRoomList(store.state.draft, store.state.selection, roomFilter, roomQualityReport(store.state.draft, store.state.catalog));
+    if (host) host.innerHTML = renderRoomList(store.state.draft, store.state.selection, roomFilter);
   }
 });
 

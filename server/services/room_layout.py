@@ -130,8 +130,7 @@ class RoomLayoutService:
         ownership: OwnershipService,
         environment: EnvironmentService,
         prop_shop: PropShopService,
-        room_effects: object | None = None,
-        prop_states: object | None = None,
+        prop_runtime: object | None = None,
         surfaces: PropSurfaceService | None = None,
     ) -> None:
         self._hub = hub
@@ -140,8 +139,7 @@ class RoomLayoutService:
         self._ownership = ownership
         self._environment = environment
         self._prop_shop = prop_shop
-        self._room_effects = room_effects
-        self._prop_states = prop_states
+        self._prop_runtime = prop_runtime
         self._surfaces = surfaces
 
     def _room(self, room_id: str) -> RoomDefinition:
@@ -267,51 +265,22 @@ class RoomLayoutService:
             )
         return list(merged.values())
 
-    def _state_payload(
-        self,
-        room_id: str,
-        instance_id: str,
-        definition: PropDefinition,
-    ) -> dict[str, object]:
+    def _state_payload(self, room_id: str, instance_id: str, definition: PropDefinition) -> dict[str, object]:
         if not definition.states:
             return {}
-        active = definition.active_state
-        if self._prop_states is not None:
-            active = self._prop_states.state_for(room_id, instance_id, active)
-        if active not in definition.states:
-            active = definition.active_state
+        current = active_state(self._prop_runtime, room_id, instance_id, definition)
         return {
-            "state": active,
-            "active_state": active,
-            "states": {
-                state_name: prop_model_url(self._world.id, definition, state_name) or ""
-                for state_name in definition.states
-            },
+            "state": current,
+            "active_state": current,
+            "states": states_payload(self._world, definition),
         }
 
-    def _effect_payload(
-        self,
-        room_id: str,
-        instance_id: str,
-        definition: PropDefinition,
-    ) -> dict[str, object]:
+    def _effect_payload(self, room_id: str, instance_id: str, definition: PropDefinition) -> dict[str, object]:
         if not definition.effect_sets:
             return {}
-        active = definition.active_effect
-        if self._room_effects is not None:
-            active = self._room_effects.active_for(room_id, instance_id, active)
-        if active not in definition.effect_sets:
-            active = definition.active_effect
         return {
-            "effect_sets": {
-                set_name: [
-                    self._world.effects[effect_id].serialize()
-                    for effect_id in effect_ids
-                    if effect_id in self._world.effects
-                ]
-                for set_name, effect_ids in definition.effect_sets.items()
-            },
-            "active_effect": active,
+            "effect_sets": effect_sets_payload(self._world, definition),
+            "active_effect": active_effect(self._prop_runtime, room_id, instance_id, definition),
         }
 
     def _serialize_instance(self, room_id: str, instance: PropInstanceDefinition) -> dict[str, object]:
@@ -557,10 +526,8 @@ class RoomLayoutService:
         if room.template:
             raise ValueError("Template rooms cannot be reset.")
         revision = self._world_state.reset_room_state(self._world, room_id)
-        if self._room_effects is not None:
-            self._room_effects.clear_room(room_id)
-        if self._prop_states is not None:
-            self._prop_states.clear_room(room_id)
+        if self._prop_runtime is not None:
+            self._prop_runtime.clear_room(room_id)
         if self._surfaces is not None:
             self._surfaces.clear_room(room_id)
         return RoomReset(

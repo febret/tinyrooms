@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from server.commands.helpers import require_room_id
 from server.commands.outcomes import CommandContext, CommandError, CommandOutcome
 from server.commands.parser import ParsedCommand
 from server.content.surface_props import sign_options
@@ -9,8 +10,6 @@ from server.content.surface_props import sign_options
 
 async def sign_command(context: CommandContext, command: ParsedCommand) -> CommandOutcome:
     """Open the sign editor popup for one sign instance."""
-
-    from server.commands.core import require_room_id
 
     room_id = require_room_id(context)
     if not command.args:

@@ -6,7 +6,7 @@ from unittest.mock import Mock
 
 from server.content.lighting import LIGHTING_ENVIRONMENTS, phase_to_environment
 from server.services.lighting import LightingService
-from server.services.prop_lights import PropLightService
+from server.services.prop_runtime import PropRuntimeState
 from server.services.rooms import RoomService
 from tests.common import REPO_ROOT, load_test_world
 
@@ -104,9 +104,9 @@ class LightingResolutionTests(unittest.TestCase):
         self.assertIsNone(service.poll_cycle_change())
 
 
-class PropLightServiceTests(unittest.TestCase):
+class PropRuntimeStateTests(unittest.TestCase):
     def test_fixtures_default_on_and_toggle(self) -> None:
-        service = PropLightService()
+        service = PropRuntimeState()
         self.assertTrue(service.is_on("room", "lamp"))
         self.assertFalse(service.toggle("room", "lamp"))
         self.assertFalse(service.is_on("room", "lamp"))

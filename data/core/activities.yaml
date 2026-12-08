@@ -5,9 +5,5 @@ crafting:
 shop:
   title: Shop
   aliases: [prop-shop, card-shop]
-dev-sample:
-  title: Sample Activity
-  aliases: [sample]
-  feature: dev_sample_activity
 whiteboard:
   title: Whiteboard

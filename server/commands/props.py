@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from server.commands.core import _parse_quantity, require_room_id
+from server.commands.helpers import _parse_quantity, require_room_id
 from server.commands.outcomes import (
     CommandContext,
     CommandError,

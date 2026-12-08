@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 import sqlite3
 from typing import TYPE_CHECKING
 
-from server.commands.outcomes import PendingRoomBroadcast
+from server.events import PendingRoomBroadcast
 from server.content.worlds import WorldDefinition
 from server.gameplay_options import DEFAULT_GAMEPLAY_OPTIONS, GameplayOptions
 from server.security import utc_now

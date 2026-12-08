@@ -11,20 +11,17 @@ from server.protocol import (
     presence_audio_event,
     rtc_signal_envelope,
 )
-from server.security import RateLimitError, RateLimiter
+from server.security import RateLimitError
 
 
 if TYPE_CHECKING:
-    from server.app import RuntimeState
+    from server.runtime_state import RuntimeState
     from server.connections import LiveConnection
 
 
 MAX_AUDIO_PARTICIPANTS = 6
 SIGNAL_RATE_LIMIT = 240
 SIGNAL_RATE_WINDOW_SECONDS = 10
-
-
-_signal_limiter = RateLimiter()
 
 
 async def set_audio_presence(
@@ -83,7 +80,7 @@ async def relay_signal(
         )
         return
     try:
-        _signal_limiter.check(
+        runtime.rtc_signal_limiter.check(
             connection.account_id,
             limit=SIGNAL_RATE_LIMIT,
             window_seconds=SIGNAL_RATE_WINDOW_SECONDS,

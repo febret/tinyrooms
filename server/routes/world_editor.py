@@ -3,17 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
-import mimetypes
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from server.base_path import render_html
 from server.behaviors.options import behavior_options
 from server.broadcast import broadcast_room_event
-from server.config import ConfigError, ensure_contained
 from server.content.exit_props import exit_style_options
 from server.content.surface_props import DEFAULT_SIGN_STYLE, sign_options, whiteboard_options
 from server.content.text_props import text_options
@@ -25,6 +22,7 @@ from server.routes.common import (
     get_runtime,
     require_editor_access,
     require_session,
+    serve_page,
 )
 from server.services.world_editor import (
     DraftValidationError,
@@ -59,12 +57,6 @@ class ResetRoomPayload(BaseModel):
 
 def _editor_root(runtime) -> Path:
     return runtime.config.client_path / "world-editor"
-
-
-def _serve_page(runtime, root: Path, requested_path: str) -> Response:
-    from server.routes.common import serve_page as _common_serve_page
-
-    return _common_serve_page(runtime, root, requested_path)
 
 
 def _image_names(directory: Path) -> list[str]:
@@ -151,7 +143,7 @@ async def world_editor_page(request: Request, requested_path: str = "") -> Respo
 
     runtime = get_runtime(request)
     require_editor_access(runtime, request, feature="world-editor")
-    return _serve_page(runtime, _editor_root(runtime), requested_path)
+    return serve_page(runtime, _editor_root(runtime), requested_path)
 
 
 @router.get("/api/world-editor/draft")

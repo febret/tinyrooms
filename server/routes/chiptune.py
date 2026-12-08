@@ -198,7 +198,7 @@ async def chiptune_starred(request: Request) -> dict[str, object]:
 
     runtime = get_runtime(request)
     session = require_session(runtime, request)
-    return {"ok": True, "items": runtime.chiptune_stars.starred(session.account_id)}
+    return {"ok": True, "items": runtime.profiles.starred_tracks(session.account_id)}
 
 
 @router.post("/api/chiptune/starred")
@@ -216,7 +216,7 @@ async def chiptune_set_starred(request: Request) -> dict[str, object]:
         raise HTTPException(status_code=400, detail="A JSON object is required.")
     starred = payload.get("starred", True)
     try:
-        items = runtime.chiptune_stars.set_starred(
+        items = runtime.profiles.set_starred_track(
             session.account_id,
             payload.get("song"),
             payload.get("label", ""),
@@ -250,6 +250,6 @@ async def chiptune_suggestions(request: Request, limit: str | None = None) -> di
             "kind": "file",
             "stars": entry["stars"],
         }
-        for entry in runtime.chiptune_stars.starred_counts(session.account_id, count)
+        for entry in runtime.profiles.starred_track_counts(session.account_id, count)
     ]
     return {"ok": True, "top": top, "community": community}

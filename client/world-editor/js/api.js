@@ -1,43 +1,8 @@
-import { withBase } from "../../app/js/base-path.js";
+import { createToolApi } from "../../shared/tool-api.js";
 
-const JSON_HEADERS = { "Content-Type": "application/json" };
+const { request, loadSession: loadToolSession } = createToolApi();
 
-let csrfToken = "";
-
-async function parse(response) {
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
-  }
-  return { response, body };
-}
-
-async function request(method, url, payload) {
-  const headers = { ...JSON_HEADERS };
-  if (method !== "GET" && csrfToken) headers["X-CSRF-Token"] = csrfToken;
-  const response = await fetch(withBase(url), {
-    method,
-    headers,
-    credentials: "same-origin",
-    body: payload === undefined ? undefined : JSON.stringify(payload),
-  });
-  const { body } = await parse(response);
-  if (!response.ok) {
-    const error = new Error(body?.message || `Request failed (${response.status})`);
-    error.status = response.status;
-    error.body = body || {};
-    throw error;
-  }
-  return body;
-}
-
-export async function loadSession() {
-  const body = await request("GET", "/api/session");
-  csrfToken = body?.csrf_token || "";
-  return body;
-}
+export { loadToolSession as loadSession };
 
 export function loadDraft() {
   return request("GET", "/api/world-editor/draft");

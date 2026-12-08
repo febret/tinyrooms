@@ -692,7 +692,7 @@ worst case is a static peep.
   for counters, buffs, cards, and grants. Required changes are the activity
   event-source gap (R1.6), error isolation (R5.2), and shared state (R5.3).
 - **Source-size constraint:** preserve the 1200-line check in
-  [UI/static tests](../tests/test_ui_presentation.py). Put scheduler, swap poller,
+  [UI/static tests](../tests/test_repo_conventions.py). Put scheduler, swap poller,
   and command wiring in new modules rather than `app.py`; split `_apply_intent`
   and per-intent handlers out of the dispatcher as a prerequisite for headroom.
 - **Loader/config foundation:** see [worlds](../server/content/worlds.py) and
@@ -763,7 +763,7 @@ authored-only (R5.8). Register `dynamic_peeps` in
 | Overlay runtime | `tests/test_peep_overlay.py` | Dispatch order, shared state, error containment, hot-swap mid-dispatch, rollback, room-bound invariant (R5.6) |
 | Dialog merge | `tests/test_peep_dialogs.py` | Append-only enforcement; an authored `action_id` can never be re-issued or voided (R10.5) |
 | End-to-end, offline | `tests/test_peep_agent.py` | Full cycle against a deterministic fake model returning four canned artifacts — valid, oversized, dangling prop reference, non-additive dialog edit (R10.4) |
-| Static budget check | `tests/test_ui_presentation.py` or a sibling | Mirrors the 1200-line rule for the 500/150 budgets (R10.6) |
+| Static budget check | `tests/test_repo_conventions.py` or a sibling | Mirrors the 1200-line rule for the 500/150 budgets (R10.6) |
 | Browser flow | `tests/browser/flows.spec.js` | A generated dialog node renders and its choice is clickable |
 | Client presentation | `tests/client/` and manual in-client review | Authored presentation preservation for a peep with no overlay (R10.7) |
 

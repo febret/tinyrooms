@@ -51,7 +51,6 @@
   const SOUND_FILES = {
     tap: "tap.wav",
     click: "click1.wav",
-    select: "click2.wav",
     cutscene: "cutscene-start.wav",
     flip: "swipe1.wav",
     page: "swipe2.wav",

@@ -71,8 +71,38 @@ class SummonCommandTests(IntegrationTestCase):
         with self.assertRaisesRegex(CommandError, "admin power"):
             self._dispatch(".summon @peep:molly", account=player)
 
+    def test_summon_rejects_peep_while_in_conversation(self) -> None:
+        runtime = self.runtime()
+        player = runtime.profiles.create_account(
+            "dialog-player",
+            "password123!",
+            runtime.world.id,
+            "foyer",
+        )
+        self._dispatch(".talk caretaker", account=player, room_id="foyer")
+        with self.assertRaisesRegex(CommandError, "in conversation"):
+            self._dispatch(".summon @peep:caretaker", room_id="hub")
+        self._dispatch(".dialog_end", account=player, room_id="foyer")
+        outcome = self._dispatch(".summon @peep:caretaker", room_id="hub")
+        self.assertIn("summoned", outcome.message)
+        self.assertEqual(runtime.rooms.peep_room(runtime.world.peeps["caretaker"]), "hub")
+
     def test_summon_requires_one_peep_target(self) -> None:
         with self.assertRaisesRegex(CommandError, r"Use '\.summon"):
             self._dispatch(".summon")
         with self.assertRaisesRegex(CommandError, "must use @peep"):
             self._dispatch(".summon @way:exit0")
+
+
+import unittest
+
+from server.commands.core import build_registry
+
+
+class ActivityInputCommandTests(unittest.TestCase):
+    def test_activity_input_is_silent(self) -> None:
+        spec = build_registry().get("activity_input")
+        self.assertIsNotNone(spec)
+        assert spec is not None
+        self.assertFalse(spec.toast)
+        self.assertFalse(spec.log)

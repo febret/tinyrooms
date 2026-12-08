@@ -35,5 +35,4 @@ export const api = {
   post: (path, json) => request("POST", path, { json }),
   patch: (path, json) => request("PATCH", path, { json }),
   del: (path) => request("DELETE", path),
-  upload: (path, blob) => request("POST", path, { body: blob, headers: { "Content-Type": "application/zip" } }),
 };

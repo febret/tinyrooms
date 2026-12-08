@@ -18,15 +18,12 @@ from server.routes.common import (
 )
 from server.security import (
     SESSION_COOKIE,
-    RateLimiter,
     RateLimitError,
     validate_origin,
 )
 from server.services.guest_invites import FingerprintContext, GuestInviteError
 
 router = APIRouter()
-_create_limiter = RateLimiter()
-_redeem_limiter = RateLimiter()
 
 
 class RedeemRequest(BaseModel):
@@ -70,7 +67,7 @@ async def create_guest_invite(request: Request) -> Response:
     if account is None:
         raise HTTPException(status_code=401, detail="Authentication required.")
     try:
-        _create_limiter.check(
+        runtime.guest_invite_create_limiter.check(
             f"guest-invite:{account.id}",
             limit=10,
             window_seconds=60,
@@ -139,7 +136,7 @@ async def redeem_guest_invite(request: Request, payload: RedeemRequest) -> Respo
         except ValueError:
             raise HTTPException(status_code=403, detail="Invalid origin.")
     try:
-        _redeem_limiter.check(
+        runtime.guest_invite_redeem_limiter.check(
             f"guest-redeem:ip:{_source_key(request)}",
             limit=20,
             window_seconds=60,

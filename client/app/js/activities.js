@@ -2,12 +2,6 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-const MOBILE_LAYOUT_QUERY = "(max-width: 780px), (orientation: portrait), (max-height: 550px)";
-
-function mobileLayout() {
-  return typeof window.matchMedia === "function" && window.matchMedia(MOBILE_LAYOUT_QUERY).matches;
-}
-
 // High-frequency paintball movement input must not round-trip full state.
 const SILENT_ACTIVITY_PREFIX = ".activity_input ";
 
@@ -81,6 +75,7 @@ export function sameHostState(a, b) {
 export function createActivityManager({
   layer,
   pillRoot,
+  titlebar,
   getState,
   onActivityBridge,
   onCommand,
@@ -92,13 +87,44 @@ export function createActivityManager({
   const inertBackground = new Set();
   const shell = layer.closest(".app-shell") || document.body;
   let modalEntry = null;
+  let activeEntry = null;
   let previousFocus = null;
   let titleSequence = 0;
   let maximized = false;
 
+  function toolbarEntry() {
+    return activeEntry && !activeEntry.minimized && !activeEntry.required ? activeEntry : null;
+  }
+
+  function pickActive() {
+    const candidates = [...windows.values()].filter(entry => !entry.minimized && !entry.required);
+    candidates.sort((a, b) => Number(b.node.style.zIndex || 0) - Number(a.node.style.zIndex || 0));
+    return candidates[0] || null;
+  }
+
+  /** Mirror the front activity into the shared toolbar title bar. */
+  function syncTitlebar() {
+    if (!titlebar?.root) return;
+    const entry = toolbarEntry();
+    const hidden = !entry;
+    const wasHidden = titlebar.root.hidden;
+    if (wasHidden !== hidden) titlebar.root.hidden = hidden;
+    if (wasHidden && !hidden && titlebar.root.parentElement) titlebar.root.parentElement.scrollLeft = 0;
+    if (!entry) return;
+    const title = entry.activity.title;
+    if (titlebar.title.textContent !== title) titlebar.title.textContent = title;
+    const subtitle = entry.subtitle.textContent;
+    if (titlebar.subtitle.textContent !== subtitle) titlebar.subtitle.textContent = subtitle;
+    const attention = Boolean(entry.activity.attention);
+    if (titlebar.root.classList.contains("attention") !== attention) titlebar.root.classList.toggle("attention", attention);
+    if (titlebar.min.disabled !== Boolean(entry.closing)) titlebar.min.disabled = Boolean(entry.closing);
+    if (titlebar.close.disabled !== Boolean(entry.closing)) titlebar.close.disabled = Boolean(entry.closing);
+  }
+
   function syncMaximized() {
     const next = [...windows.values()].some(entry => !entry.minimized);
     shell.classList.toggle("activity-maximized", next);
+    syncTitlebar();
     if (next === maximized) return;
     maximized = next;
     onMaximizedChange?.(next);
@@ -110,6 +136,8 @@ export function createActivityManager({
     ordered.sort((a, b) => Number(a.required) - Number(b.required));
     ordered.forEach((item, index) => { item.node.style.zIndex = String(index + 1); });
     entry.node.classList.remove("attention");
+    activeEntry = entry;
+    syncTitlebar();
   }
 
   function requiredSticker(activity) {
@@ -208,13 +236,12 @@ export function createActivityManager({
   }
 
   /**
-   * Fill the space between the peep sidebar, the top heading bar, and the bottom
-   * interaction UI. The layer itself is inset to that region, so the window
-   * simply fills it edge to edge.
+   * Ordinary activities replace the room and fill everything below the shared
+   * toolbar title bar. Required onboarding activities stay centered windows.
    */
   function applyGeometry(entry) {
     if (entry.minimized) return;
-    const key = `${layout.width}x${layout.height}:${layout.top}:${layout.topbarBottom}:${entry.required ? 1 : 0}:${mobileLayout() ? 1 : 0}`;
+    const key = `${layout.width}x${layout.height}:${layout.top}:${layout.topbarBottom}:${entry.required ? 1 : 0}`;
     if (entry.geometryKey === key) return;
     entry.geometryKey = key;
     const frame = layout;
@@ -230,11 +257,7 @@ export function createActivityManager({
       entry.node.style.top = `${Math.max(0, (frame.height - actualHeight) / 2)}px`;
       return;
     }
-    // On phones the window fills the whole client, including the topbar and the
-    // bottom interaction bars; on desktop it starts below the topbar.
-    const top = mobileLayout()
-      ? 0
-      : clamp(frame.topbarBottom - frame.top + 8, 0, frame.height);
+    const top = clamp(frame.topbarBottom - frame.top, 0, frame.height);
     entry.node.style.left = "0px";
     entry.node.style.top = `${top}px`;
     entry.node.style.width = `${frame.width}px`;
@@ -265,6 +288,7 @@ export function createActivityManager({
       if (entry.node.isConnected) applyGeometry(entry);
     }
     syncPill(entry);
+    if (activeEntry === entry) syncTitlebar();
   }
 
   function restoreActivity(entry) {
@@ -278,12 +302,22 @@ export function createActivityManager({
     entry.node.focus({ preventScroll: true });
   }
 
+  function minimizeActivity(entry) {
+    if (entry.required || entry.minimized) return;
+    bringToFront(entry);
+    entry.minimized = true;
+    updateControls(entry);
+    activeEntry = pickActive();
+    syncMaximized();
+  }
+
   function removeWindow(id) {
     const entry = windows.get(id);
     if (!entry) return;
     entry.node.remove();
     entry.pill?.remove();
     windows.delete(id);
+    if (activeEntry === entry) activeEntry = pickActive();
     syncMaximized();
   }
 
@@ -291,6 +325,7 @@ export function createActivityManager({
     if (requiredSticker(entry.activity) || entry.closing) return;
     entry.closing = true;
     entry.close.disabled = true;
+    syncTitlebar();
     try {
       const flush = await flushActivity(entry);
       if (!flush.ok && !flush.timedOut) {
@@ -306,6 +341,7 @@ export function createActivityManager({
     } finally {
       entry.closing = false;
       entry.close.disabled = false;
+      syncTitlebar();
     }
   }
 
@@ -408,13 +444,7 @@ export function createActivityManager({
     entry.iframe.src = activity.iframeUrl;
     node.addEventListener("pointerdown", () => bringToFront(entry));
     node.addEventListener("focusin", () => bringToFront(entry));
-    entry.min.onclick = () => {
-      if (entry.required) return;
-      bringToFront(entry);
-      entry.minimized = true;
-      updateControls(entry);
-      syncMaximized();
-    };
+    entry.min.onclick = () => minimizeActivity(entry);
     entry.close.onclick = () => {
       void closeActivity(entry);
     };
@@ -424,6 +454,22 @@ export function createActivityManager({
     bringToFront(entry);
     syncMaximized();
     return entry;
+  }
+
+  function replyToActivity(entry, requestId, { ok, message, payload = null, state = null }) {
+    entry.iframe.contentWindow?.postMessage({
+      type: "tinyrooms.host.result",
+      activityId: entry.activity.id,
+      requestId,
+      ok,
+      message,
+      payload,
+      state,
+    }, window.location.origin);
+  }
+
+  function errorMessage(error) {
+    return error instanceof Error ? error.message : String(error);
   }
 
   window.addEventListener("message", async event => {
@@ -456,26 +502,18 @@ export function createActivityManager({
       try {
         const result = await onCommand(String(event.data.command || ""));
         const silent = isSilentEnvelope(result) || isSilentActivityCommand(event.data.command);
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: true,
           message: result?.message || "Done.",
           payload: result?.payload || null,
           state: silent ? null : hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+        });
       } catch (error) {
-        const silent = isSilentActivityCommand(event.data.command);
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: false,
-          message: error instanceof Error ? error.message : String(error),
-          payload: null,
-          state: silent ? null : hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+          message: errorMessage(error),
+          state: isSilentActivityCommand(event.data.command) ? null : hostPayload(getState(), entry.activity),
+        });
       }
       return;
     }
@@ -485,10 +523,7 @@ export function createActivityManager({
           result: event.data.result,
           token: entry.activity.token,
         });
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: true,
           message: "Result recorded.",
           payload: {
@@ -497,17 +532,13 @@ export function createActivityManager({
             seconds: response.seconds ?? null,
           },
           state: hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+        });
       } catch (error) {
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: false,
-          message: error instanceof Error ? error.message : String(error),
-          payload: null,
+          message: errorMessage(error),
           state: hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+        });
       }
       return;
     }
@@ -516,25 +547,18 @@ export function createActivityManager({
         const response = await onActivityBridge(entry.activity, "activity.surface", {
           content: event.data.content || {},
         });
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: true,
           message: "Whiteboard saved.",
           payload: { surface: response.surface || null },
           state: hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+        });
       } catch (error) {
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: false,
-          message: error instanceof Error ? error.message : String(error),
-          payload: null,
+          message: errorMessage(error),
           state: hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+        });
       }
       return;
     }
@@ -544,25 +568,17 @@ export function createActivityManager({
         if (typeof event.data.image === "string" && event.data.image) selection.image = event.data.image;
         if (event.data.design && typeof event.data.design === "object") selection.design = event.data.design;
         await onStickerConfirm(selection);
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: true,
           message: "Sticker confirmed.",
-          payload: null,
           state: hostPayload(getState(), getState().activities[0] || null),
-        }, window.location.origin);
+        });
       } catch (error) {
-        entry.iframe.contentWindow?.postMessage({
-          type: "tinyrooms.host.result",
-          activityId: entry.activity.id,
-          requestId: event.data.requestId,
+        replyToActivity(entry, event.data.requestId, {
           ok: false,
-          message: error instanceof Error ? error.message : String(error),
-          payload: null,
+          message: errorMessage(error),
           state: hostPayload(getState(), entry.activity),
-        }, window.location.origin);
+        });
       }
       return;
     }
@@ -577,6 +593,7 @@ export function createActivityManager({
       }
       entry.subtitle.textContent = String(event.data.message || "Needs attention");
       syncPill(entry);
+      if (activeEntry === entry) syncTitlebar();
       onToast(String(event.data.message || `${entry.activity.title} needs attention.`), "info");
       return;
     }
@@ -591,6 +608,16 @@ export function createActivityManager({
   const topbar = document.querySelector(".topbar");
   const topbarObserver = topbar ? new ResizeObserver(refreshGeometry) : null;
   topbarObserver?.observe(topbar);
+  if (titlebar?.root) {
+    titlebar.min.onclick = () => {
+      const entry = toolbarEntry();
+      if (entry) minimizeActivity(entry);
+    };
+    titlebar.close.onclick = () => {
+      const entry = toolbarEntry();
+      if (entry) void closeActivity(entry);
+    };
+  }
 
   return {
     streamActivityDelta(kind, delta) {

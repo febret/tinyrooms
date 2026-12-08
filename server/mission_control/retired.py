@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import tempfile
 import threading
 
+from server.atomic_file import atomic_write_text
 from server.mission_control.registry import InstanceRecord
 from server.security import utc_now
 
@@ -76,21 +76,4 @@ class RetiredInstanceStore:
             self._write(records)
 
     def _write(self, records: list[dict[str, object]]) -> None:
-        temporary: Path | None = None
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(
-                mode="w",
-                encoding="utf-8",
-                dir=self.path.parent,
-                prefix="retired-",
-                suffix=".tmp",
-                delete=False,
-            ) as handle:
-                temporary = Path(handle.name)
-                json.dump({"instances": records}, handle, indent=2)
-                handle.write("\n")
-            temporary.replace(self.path)
-        finally:
-            if temporary is not None:
-                temporary.unlink(missing_ok=True)
+        atomic_write_text(self.path, json.dumps({"instances": records}, indent=2) + "\n")

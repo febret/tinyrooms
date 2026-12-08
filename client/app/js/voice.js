@@ -144,6 +144,7 @@ export function createVoiceChat({ sendSignal, sendPresence, onError, onStateChan
       dropPeer(from);
       return;
     }
+    if (!enabled) return;
     const entry = ensurePeer(from);
     try {
       if (signal.kind === "offer" || signal.kind === "answer") {
@@ -179,7 +180,10 @@ export function createVoiceChat({ sendSignal, sendPresence, onError, onStateChan
       ensurePeer(accountId);
       if (selfId < accountId && !peers.get(accountId).offered) {
         peers.get(accountId).offered = true;
-        offerTo(accountId);
+        offerTo(accountId).catch(() => {
+          const peer = peers.get(accountId);
+          if (peer) peer.offered = false;
+        });
       }
     }
   }

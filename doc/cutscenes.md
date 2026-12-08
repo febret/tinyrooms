@@ -29,7 +29,9 @@ can serve as sprites without duplicating world assets.
 Cutscenes cover the board and board-side panels but sit **below activities**.
 Activities must never be obscured by a cutscene. The card hand, chat bar, shop,
 and editor dock are outside `.board-frame` and remain usable; chat, commands,
-voice, and card play continue during playback.
+voice, and card play continue during playback. While an activity is open, new
+cutscenes queue instead of starting behind it; a cutscene already playing is
+allowed to finish.
 
 The actual landmarks and stacking rules are in [index.html](../client/app/index.html),
 [cutscene CSS](../client/app/css/cutscenes.css), [main CSS](../client/app/css/main.css), and
@@ -561,14 +563,9 @@ check; launch checks still apply. The command palette uses the server `.help`
 catalog rather than this route. Unknown static assets return HTTP 404; no
 special diagnostic HTML page is currently rendered.
 
-Admins and game-masters get a fuller review surface through the
-`/cutscene-catalog` full-page tool (feature `cutscene-catalog`). Its
-`/api/cutscene-catalog` endpoint lists every definition — including hidden,
-feature/power-gated, and room-restricted scenes — with params, cue text,
-derived placeholder tokens, and per-room gate status, plus card, current-room
-prop, room-user, world-peep, and sticker choices. Previews are local-only:
-`/api/cutscene-catalog/preview` builds a private `cutscene.play` payload for a
-chosen room and param overrides without broadcasting or charging Energy.
+The signed-in `/api/cutscenes` catalog lists the cutscenes available in the
+current room and world. Authoring and local previews happen through the world
+YAML and in-game commands; there is no standalone catalog tool.
 Cutscene launches do not write journal memories.
 
 ## 6. Authoring references
@@ -609,7 +606,7 @@ validation and manual UI review.
 | Frames, sprites, focus, DOM | [frames.js](../client/app/js/cutscenes/frames.js), [placeholders.js](../client/app/js/cutscenes/placeholders.js), [inert.js](../client/app/js/inert.js), [CSS](../client/app/css/cutscenes.css), [UI](../client/app/js/ui.js) |
 | Server/service/integration checks | [test_cutscenes.py](../tests/test_cutscenes.py) |
 | Real playback smoke / motion suppression | [cutscenes.spec.js](../tests/browser/cutscenes.spec.js), [flows.spec.js](../tests/browser/flows.spec.js), [Playwright projects](../playwright.config.js) |
-| Presentation/static limits | [test_ui_presentation.py](../tests/test_ui_presentation.py) |
+| Presentation/static limits | [test_repo_conventions.py](../tests/test_repo_conventions.py) |
 
 Server tests cover content, launch, routes, audience, placeholders, and trigger
 integration. They do not prove the browser manager satisfies every lifecycle

@@ -38,6 +38,16 @@
             <nav id="status-tools" class="status-tools" aria-label="Wellbeing"></nav>
             <nav id="core-tools" class="core-tools" aria-label="Core cards"></nav>
             <nav id="activity-pills" class="activity-pills" aria-label="Minimized activities"></nav>
+            <div id="activity-titlebar" class="activity-titlebar" hidden>
+              <div class="activity-title">
+                <strong id="activity-window-title"></strong>
+                <span class="activity-subtitle"></span>
+              </div>
+              <div class="activity-controls">
+                <button id="activity-minimize" type="button" class="quiet" aria-label="Minimize activity" title="Minimize activity">—</button>
+                <button id="activity-close" type="button" class="quiet" aria-label="Close activity" title="Close activity">✕</button>
+              </div>
+            </div>
           </div>
           <p id="connection-status" class="connection-status" aria-live="polite"></p>
           <details id="settings" class="settings">

@@ -16,9 +16,6 @@ from server.game.modifiers import (
     modifiers_for,
 )
 
-BASE_HEALTH = 50
-BASE_CLEANLINESS = 100
-
 
 @dataclass(frozen=True, slots=True)
 class EffectivePeepState:

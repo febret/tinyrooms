@@ -45,13 +45,7 @@ usernames, and `TRSERVER_MODS` for mod selection. Reverse-proxy deployments can
 set `TRSERVER_BASE_PATH` and additional `TRSERVER_PUBLIC_ORIGIN` values.
 Whiteboard PNG uploads are stored as content-addressed files under
 `TRSERVER_WHITEBOARD_IMAGES_PATH` (default `.local/whiteboards`). Pre-image
-vector whiteboards are only read and converted when legacy support is enabled:
-
-```powershell
-python run.py --legacy-features svg-boards
-```
-
-`TRSERVER_LEGACY_FEATURES=svg-boards` selects the same compatibility mode.
+vector whiteboards are no longer supported.
 
 Gameplay tuning can be loaded from an optional `options.json` without editing
 core content. Pass it with `--options` or `TRSERVER_OPTIONS_PATH`:
@@ -108,8 +102,7 @@ own mods, cardsets, and propsets. The top-level `mods` list applies by default.
 [`start_multiworld.py`](start_multiworld.py) reads the file
 and manages the child servers. It uses development credentials and self-signed
 certificates; override `MC_PORT` or `PUBLIC_HOST` as needed, and per-world ports
-with `MULTIWORLD_<WORLD>_PORT` or the legacy `TUTORIAL_PORT`, `SCAMMON_PORT`,
-`ARCADE_PORT`, `TINYTOWN_PORT`, `BACKROOMS_PORT`, `VAULT_PORT`, and `BOBS_PORT`.
+with `MULTIWORLD_<WORLD>_PORT`.
 If the default Mission Control port is busy, the launcher uses the next free port;
 an explicit `MC_PORT` must be free.
 
@@ -247,19 +240,11 @@ requires `tinyvault`.
 
 Enable tools with `TRSERVER_FEATURES`; powers are also required:
 
-- `world-editor` at `/world-editor`, and read-only `card-database` at
-  `/card-database`: `builder`, `game-master`, or `admin`.
+- `world-editor` at `/world-editor` (including the read-only Card Database tab):
+  `builder`, `game-master`, or `admin`.
 - `prop-editor` at `/prop-editor`: `admin`; edits loaded world/mod/shared prop
   definitions and `data/fx` effect stacks. Saves rewrite backing YAML without
   preserving comments. Use **Save prop/effect**, then **Reload world** to publish.
-- `cutscene-catalog` at `/cutscene-catalog`: `admin` or `game-master`; reviews
-  every cutscene in the loaded world (including hidden and gated scenes), edits
-  placeholder overrides, and plays local-only previews.
-- `asset-bakery` at `/asset-bakery`: `admin`; loads every `bake.json` available
-  to the server, previews baked PNG/GLB outputs, edits bake parameters
-  (prompt, seed, sizes, faces, simplify), and reruns single tasks or batches
-  through `tools/bake_assets.py`. Image tasks also offer background removal,
-  resize, and trim postprocessing.
 
 For example, set `$env:TRSERVER_FEATURES = "prop-editor"` and
 `$env:TRSERVER_ADMINS = "siteadmin"` before `python run.py`.
@@ -291,11 +276,6 @@ input JSON (preserving its formatting) and forces those assets to regenerate, so
 a run produces new variations. Set `TR_BAKE_DIR` to use a different
 `../delphi-comfyui` location.
 
-The admin Asset Bakery UI (`TRSERVER_FEATURES=asset-bakery`, `/asset-bakery`)
-exposes the same workflow in the browser: pick a file, edit task prompts and
-args, save or reseed the JSON, then queue a background bake and watch its log.
-Bake jobs run `tools/bake_assets.py` in-process order; image outputs can also
-be postprocessed (background removal, resize, trim) before rebaking.
 
 ## Verification
 

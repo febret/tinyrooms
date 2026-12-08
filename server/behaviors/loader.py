@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha1
-import importlib
 from importlib import util as importlib_util
 from pathlib import Path
 from types import ModuleType
@@ -49,12 +48,15 @@ def _builtin_module() -> ModuleType:
 
 
 def _builtin_behavior_module(name: str) -> ModuleType:
-    """Import a real handler module for a built-in, falling back to a no-op."""
+    """Return a synthetic module exposing a built-in's real handler, if any."""
 
-    try:
-        return importlib.import_module(f"server.behaviors.builtin_{name.replace('-', '_')}")
-    except ImportError:
-        return _builtin_module()
+    from server.behaviors.builtin_handlers import HANDLERS
+
+    module = _builtin_module()
+    handler = HANDLERS.get(name)
+    if handler is not None:
+        module.on_quick_action = handler
+    return module
 
 
 def builtin_behavior_script(name: str) -> BehaviorScript:
@@ -157,9 +159,6 @@ class BehaviorLoader:
         room_attachments: dict[str, tuple[BehaviorAttachment, ...]] = {}
         for room in world.rooms.values():
             attachments: list[BehaviorAttachment] = []
-            for peep in world.peeps.values():
-                if peep.room_id == room.id and peep.id in peep_attachments:
-                    attachments.append(peep_attachments[peep.id])
             for prop in room.props.values():
                 if prop.id in prop_attachments:
                     attachments.append(prop_attachments[prop.id])

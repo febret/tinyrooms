@@ -231,6 +231,15 @@ test("an open activity window suspends board frames and resumes on close", async
   const activity = page.locator(".activity-window");
   await expect(activity).toBeVisible();
   await expect(page.locator("#app")).toHaveClass(/activity-maximized/);
+  await expect(page.locator("#activity-titlebar")).toBeVisible();
+  await expect(page.locator("#activity-close")).toBeVisible();
+  await expect(page.locator("#settings summary")).toBeVisible();
+  await page.waitForTimeout(400);
+  const topbarBox = await page.locator(".topbar").boundingBox();
+  const activityBox = await activity.boundingBox();
+  const viewport = page.viewportSize();
+  expect(activityBox.y, "the activity did not start below the toolbar").toBeGreaterThanOrEqual(topbarBox.y + topbarBox.height - 1);
+  expect(activityBox.width, "the activity did not span the client width").toBeGreaterThanOrEqual(viewport.width - 1);
 
   const opened = await requireDiagnostics(page);
   await page.waitForTimeout(700);
@@ -243,7 +252,7 @@ test("an open activity window suspends board frames and resumes on close", async
   expect(paused.activityMaximized, "the board was not told the activity is maximized").toBe(true);
   expect(pausedTicks, `the board kept ticking ${pausedTicks} times behind an activity`).toBeLessThanOrEqual(2);
 
-  await activity.locator('[aria-label="Close activity"]').click();
+  await page.locator("#activity-close").click();
   await expect(activity).toHaveCount(0);
   await expect(page.locator("#app")).not.toHaveClass(/activity-maximized/);
   await expect

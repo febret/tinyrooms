@@ -12,7 +12,7 @@ from datetime import datetime
 import threading
 import uuid
 
-from server.config import DEFAULT_LEGACY_FEATURES, validate_instance_id, validate_public_url
+from server.config import validate_instance_id, validate_public_url
 from server.security import utc_now
 
 
@@ -320,6 +320,19 @@ class InstanceRegistry:
                     evicted.append(record.instance_id)
         return evicted
 
+    def effective_status(self, record: InstanceRecord) -> str:
+        """Return the status callers should act on, including heartbeat age."""
+
+        last = _parse(record.last_heartbeat_at)
+        age = None if last is None else (utc_now() - last).total_seconds()
+        if (
+            record.status in {STATUS_RUNNING, STATUS_STARTING}
+            and age is not None
+            and age > self.stale_after_seconds
+        ):
+            return STATUS_UNREACHABLE
+        return record.status
+
     def snapshot(self, record: InstanceRecord) -> dict[str, object]:
         """Serialize a record for the mission-control UI.
 
@@ -329,13 +342,7 @@ class InstanceRegistry:
 
         last = _parse(record.last_heartbeat_at)
         age = None if last is None else round((utc_now() - last).total_seconds(), 1)
-        status = record.status
-        if status in {STATUS_RUNNING, STATUS_STARTING} and age is not None and age > self.stale_after_seconds:
-            status = STATUS_UNREACHABLE
-        legacy_features: object = None
-        if record.source == SPAWNED:
-            saved = (record.spawn_config or {}).get("legacy_features")
-            legacy_features = saved if isinstance(saved, str) else DEFAULT_LEGACY_FEATURES
+        status = self.effective_status(record)
         return {
             "instance_id": record.instance_id,
             "name": record.name,
@@ -351,7 +358,6 @@ class InstanceRegistry:
             "version": record.version,
             "version_hash": record.version_hash,
             "version_id": (record.spawn_config or {}).get("version_id"),
-            "legacy_features": legacy_features,
             "protocol_version": record.protocol_version,
             "started_at": record.started_at,
             "base_path": record.base_path,

@@ -16,7 +16,7 @@ deployment contracts. [Dynamic peeps](doc/dynamic-peeps.md) describes future wor
   third-party, then local `server.*`, separated by blank lines. Avoid inline
   comments unless needed to explain tricky logic.
 - Keep first-party source files **below 1200 lines**; split growing files.
-  [The static check](tests/test_ui_presentation.py) covers Python, JS, CSS, and
+  [The static check](tests/test_repo_conventions.py) covers Python, JS, CSS, and
   HTML under its listed roots. Do not add fragile CSS assertions to static tests.
 - **JavaScript**: Use vanilla ES modules; app code has no build step. Preserve
   the modern browser floor (ES2020 + import maps: Chrome/Edge 89+, Samsung
