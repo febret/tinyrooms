@@ -243,8 +243,8 @@
       "y": 12
     },
     "dir:client": {
-      "x": -33,
-      "y": 240,
+      "x": -474,
+      "y": 468,
       "pinned": true
     },
     "dir:client/activities/crafting::client/activities/crafting/crafting.js": {
@@ -274,10 +274,6 @@
     },
     "dir:client/activities::dir:client/activities/crafting": {
       "x": 222,
-      "y": 12
-    },
-    "dir:client/activities::dir:client/activities/dev-sample": {
-      "x": 12,
       "y": 12
     },
     "dir:client/activities::dir:client/activities/lazor-rush": {
@@ -675,18 +671,6 @@
       "y": -30,
       "pinned": true
     },
-    "dir:client::dir:client/asset-bakery": {
-      "x": 551,
-      "y": 12
-    },
-    "dir:client::dir:client/card-database": {
-      "x": 12,
-      "y": 12
-    },
-    "dir:client::dir:client/cutscene-catalog": {
-      "x": 222,
-      "y": 12
-    },
     "dir:client::dir:client/mission-control": {
       "x": 852,
       "y": -434,
@@ -708,12 +692,13 @@
       "pinned": true
     },
     "dir:data": {
-      "x": 587,
-      "y": 12
+      "x": 640,
+      "y": -15,
+      "pinned": true
     },
     "dir:mods": {
-      "x": 12,
-      "y": -86,
+      "x": -369,
+      "y": -94,
       "pinned": true
     },
     "dir:mods/core-boards/boards::mods/core-boards/boards/galaxy-vortex.js": {
@@ -752,18 +737,6 @@
     "dir:server/behaviors::server/behaviors/builtin_handlers.py": {
       "x": 1758,
       "y": 155
-    },
-    "dir:server/behaviors::server/behaviors/builtin_recipe_book.py": {
-      "x": 12,
-      "y": 12
-    },
-    "dir:server/behaviors::server/behaviors/builtin_toilet.py": {
-      "x": 348,
-      "y": 12
-    },
-    "dir:server/behaviors::server/behaviors/builtin_washing_station.py": {
-      "x": 180,
-      "y": 12
     },
     "dir:server/behaviors::server/behaviors/context.py": {
       "x": 978,
@@ -836,16 +809,17 @@
       "y": 12
     },
     "dir:server/content::server/content/activities.py": {
-      "x": 2167,
-      "y": 355
+      "x": -398,
+      "y": 564,
+      "pinned": true
     },
     "dir:server/content::server/content/bundle.py": {
       "x": 12,
       "y": 335
     },
     "dir:server/content::server/content/cards.py": {
-      "x": 989,
-      "y": 165,
+      "x": 758,
+      "y": -3,
       "pinned": true
     },
     "dir:server/content::server/content/common.py": {
@@ -854,39 +828,38 @@
       "pinned": true
     },
     "dir:server/content::server/content/conditions.py": {
-      "x": 2804,
-      "y": 272
+      "x": -680,
+      "y": 623,
+      "pinned": true
     },
     "dir:server/content::server/content/cutscenes.py": {
-      "x": 2127,
-      "y": 947
+      "x": 286,
+      "y": 697,
+      "pinned": true
     },
     "dir:server/content::server/content/draft.py": {
-      "x": 1398,
-      "y": 2493,
+      "x": 330,
+      "y": 2164,
       "pinned": true
     },
     "dir:server/content::server/content/exit_props.py": {
-      "x": 2229,
-      "y": 1946,
+      "x": 967,
+      "y": 1427,
       "pinned": true
     },
     "dir:server/content::server/content/fx.py": {
-      "x": 431,
-      "y": 1309,
+      "x": -1003,
+      "y": 1358,
       "pinned": true
     },
     "dir:server/content::server/content/gameplay.py": {
-      "x": 311,
-      "y": 677
-    },
-    "dir:server/content::server/content/levels.py": {
-      "x": 12,
-      "y": 12
+      "x": -600,
+      "y": 121,
+      "pinned": true
     },
     "dir:server/content::server/content/lighting.py": {
-      "x": 1219,
-      "y": 2131,
+      "x": 50,
+      "y": 2501,
       "pinned": true
     },
     "dir:server/content::server/content/music.py": {
@@ -894,35 +867,33 @@
       "y": 12
     },
     "dir:server/content::server/content/prop_assets.py": {
-      "x": 348,
-      "y": 12
+      "x": -701,
+      "y": 1786,
+      "pinned": true
     },
     "dir:server/content::server/content/prop_definitions.py": {
-      "x": 328,
-      "y": 1514,
+      "x": -23,
+      "y": 1633,
       "pinned": true
     },
     "dir:server/content::server/content/recipes.py": {
-      "x": 1645,
-      "y": 79,
+      "x": 1294,
+      "y": 630,
       "pinned": true
     },
     "dir:server/content::server/content/room_activities.py": {
-      "x": 2214,
-      "y": 1715
-    },
-    "dir:server/content::server/content/room_environment.py": {
-      "x": 180,
-      "y": 12
+      "x": -940,
+      "y": 957,
+      "pinned": true
     },
     "dir:server/content::server/content/room_grid.py": {
-      "x": 1940,
-      "y": 2530,
+      "x": 1037,
+      "y": 1936,
       "pinned": true
     },
     "dir:server/content::server/content/sounds.py": {
-      "x": 2743,
-      "y": 1249,
+      "x": 1173,
+      "y": 900,
       "pinned": true
     },
     "dir:server/content::server/content/staging.py": {
@@ -930,26 +901,28 @@
       "y": 12
     },
     "dir:server/content::server/content/surface_props.py": {
-      "x": 674,
-      "y": 1032,
+      "x": -299,
+      "y": 2215,
       "pinned": true
     },
     "dir:server/content::server/content/tasks.py": {
-      "x": 2183,
-      "y": 1291
+      "x": 816,
+      "y": 1120,
+      "pinned": true
     },
     "dir:server/content::server/content/text_props.py": {
-      "x": 1166,
-      "y": 2378,
+      "x": -387,
+      "y": 1897,
       "pinned": true
     },
     "dir:server/content::server/content/titles.py": {
-      "x": 2813,
-      "y": 58
+      "x": -920,
+      "y": 233,
+      "pinned": true
     },
     "dir:server/content::server/content/wall_props.py": {
-      "x": 2139,
-      "y": 2248,
+      "x": 929,
+      "y": 1751,
       "pinned": true
     },
     "dir:server/content::server/content/worlds.py": {
@@ -1001,10 +974,6 @@
       "x": 923,
       "y": 286
     },
-    "dir:server/mission_control::server/mission_control/sticker_migration.py": {
-      "x": 12,
-      "y": 12
-    },
     "dir:server/mission_control::server/mission_control/supervisor.py": {
       "x": 1456,
       "y": 1291
@@ -1021,14 +990,6 @@
       "x": 180,
       "y": 12
     },
-    "dir:server/routes::server/routes/asset_bakery.py": {
-      "x": 12,
-      "y": 258
-    },
-    "dir:server/routes::server/routes/card_database.py": {
-      "x": 12,
-      "y": 12
-    },
     "dir:server/routes::server/routes/chiptune.py": {
       "x": -292,
       "y": 187,
@@ -1039,20 +1000,12 @@
       "y": 509,
       "pinned": true
     },
-    "dir:server/routes::server/routes/cutscene_catalog.py": {
-      "x": 12,
-      "y": 537
-    },
     "dir:server/routes::server/routes/cutscenes.py": {
       "x": 1002,
       "y": 333
     },
     "dir:server/routes::server/routes/guest_invites.py": {
       "x": 623,
-      "y": 12
-    },
-    "dir:server/routes::server/routes/html_pages.py": {
-      "x": 180,
       "y": 12
     },
     "dir:server/routes::server/routes/prop_editor.py": {
@@ -1092,10 +1045,6 @@
       "x": 603,
       "y": 12
     },
-    "dir:server/services::server/services/asset_bakery.py": {
-      "x": 1846,
-      "y": 12
-    },
     "dir:server/services::server/services/asset_postprocess.py": {
       "x": 5055,
       "y": 1216
@@ -1111,10 +1060,6 @@
     "dir:server/services::server/services/cards.py": {
       "x": 802,
       "y": 786
-    },
-    "dir:server/services::server/services/chiptune_stars.py": {
-      "x": 1038,
-      "y": 12
     },
     "dir:server/services::server/services/containers.py": {
       "x": 378,
@@ -1168,10 +1113,6 @@
       "x": 1540,
       "y": 12
     },
-    "dir:server/services::server/services/npc_movement.py": {
-      "x": 852,
-      "y": 12
-    },
     "dir:server/services::server/services/ownership.py": {
       "x": 1392,
       "y": 1946
@@ -1204,10 +1145,6 @@
       "x": 4492,
       "y": 370
     },
-    "dir:server/services::server/services/prop_lights.py": {
-      "x": 12,
-      "y": 12
-    },
     "dir:server/services::server/services/prop_lookup.py": {
       "x": 802,
       "y": 542
@@ -1224,17 +1161,9 @@
       "x": 912,
       "y": 2207
     },
-    "dir:server/services::server/services/prop_states.py": {
-      "x": 180,
-      "y": 12
-    },
     "dir:server/services::server/services/prop_surfaces.py": {
       "x": 802,
       "y": 1853
-    },
-    "dir:server/services::server/services/room_effects.py": {
-      "x": 348,
-      "y": 12
     },
     "dir:server/services::server/services/room_layout.py": {
       "x": 99,
@@ -1272,10 +1201,6 @@
       "x": 1392,
       "y": 4659
     },
-    "dir:server/services::server/services/task_feedback.py": {
-      "x": 516,
-      "y": 12
-    },
     "dir:server/services::server/services/tasks.py": {
       "x": 2464,
       "y": 12
@@ -1283,10 +1208,6 @@
     "dir:server/services::server/services/titles.py": {
       "x": 3521,
       "y": 166
-    },
-    "dir:server/services::server/services/transient_maps.py": {
-      "x": 684,
-      "y": 12
     },
     "dir:server/services::server/services/vibes.py": {
       "x": 887,
@@ -1379,8 +1300,8 @@
       "pinned": true
     },
     "dir:server::dir:server/behaviors": {
-      "x": -2268,
-      "y": 570,
+      "x": -2987,
+      "y": 1066,
       "pinned": true
     },
     "dir:server::dir:server/commands": {
@@ -1389,18 +1310,18 @@
       "pinned": true
     },
     "dir:server::dir:server/content": {
-      "x": 481,
-      "y": -358,
+      "x": -343,
+      "y": -1770,
       "pinned": true
     },
     "dir:server::dir:server/game": {
-      "x": -1081,
-      "y": 467,
+      "x": 321,
+      "y": 255,
       "pinned": true
     },
     "dir:server::dir:server/mission_control": {
-      "x": -950,
-      "y": 1536,
+      "x": -856,
+      "y": 1211,
       "pinned": true
     },
     "dir:server::dir:server/routes": {
@@ -1409,26 +1330,28 @@
       "pinned": true
     },
     "dir:server::dir:server/services": {
-      "x": 1131,
-      "y": 85,
+      "x": -2873,
+      "y": -445,
       "pinned": true
     },
     "dir:server::dir:server/state": {
-      "x": -1495,
-      "y": 994,
+      "x": -1997,
+      "y": 987,
       "pinned": true
     },
     "dir:server::server/__init__.py": {
-      "x": 12,
-      "y": 12
+      "x": -812,
+      "y": -1710,
+      "pinned": true
     },
     "dir:server::server/accounts.py": {
-      "x": 5050,
-      "y": 2162
+      "x": 672,
+      "y": -536,
+      "pinned": true
     },
     "dir:server::server/app.py": {
-      "x": -587,
-      "y": 166,
+      "x": 2564,
+      "y": -1398,
       "pinned": true
     },
     "dir:server::server/atomic_file.py": {
@@ -1436,93 +1359,109 @@
       "y": 3055
     },
     "dir:server::server/base_path.py": {
-      "x": 3897,
-      "y": 2585
+      "x": 2033,
+      "y": 608,
+      "pinned": true
     },
     "dir:server::server/broadcast.py": {
-      "x": 3897,
-      "y": 2788
+      "x": 3016,
+      "y": 772,
+      "pinned": true
     },
     "dir:server::server/config.py": {
-      "x": 6753,
-      "y": 2674
+      "x": 638,
+      "y": 3577,
+      "pinned": true
     },
     "dir:server::server/connections.py": {
-      "x": 5656,
-      "y": 937
+      "x": 1087,
+      "y": 661,
+      "pinned": true
     },
     "dir:server::server/events.py": {
-      "x": 4600,
-      "y": 1776
+      "x": -2249,
+      "y": 1849,
+      "pinned": true
     },
     "dir:server::server/fleet_config.py": {
-      "x": 180,
-      "y": 12
+      "x": -1049,
+      "y": -1664,
+      "pinned": true
     },
     "dir:server::server/game_time.py": {
-      "x": 5085,
-      "y": 2821
+      "x": -2775,
+      "y": -753,
+      "pinned": true
     },
     "dir:server::server/gameplay_options.py": {
-      "x": 7312,
-      "y": 2779
+      "x": 2417,
+      "y": 1612,
+      "pinned": true
     },
     "dir:server::server/instance_policy.py": {
-      "x": 5402,
-      "y": 3020
+      "x": 422,
+      "y": -1124,
+      "pinned": true
     },
     "dir:server::server/logging_ring.py": {
-      "x": -1049,
-      "y": -1307,
+      "x": 2791,
+      "y": -1618,
       "pinned": true
     },
     "dir:server::server/macros.py": {
-      "x": 6369,
-      "y": 2154
+      "x": 1400,
+      "y": -1697,
+      "pinned": true
     },
     "dir:server::server/mc_api.py": {
-      "x": 793,
-      "y": -1381,
+      "x": 138,
+      "y": -281,
       "pinned": true
     },
     "dir:server::server/mc_client.py": {
-      "x": -1553,
-      "y": -1348,
+      "x": 1095,
+      "y": -665,
       "pinned": true
     },
     "dir:server::server/mods.py": {
-      "x": 7801,
-      "y": 916
+      "x": 4052,
+      "y": -1332,
+      "pinned": true
     },
     "dir:server::server/profile_inventory.py": {
-      "x": 5425,
-      "y": 67
+      "x": -2301,
+      "y": -1237,
+      "pinned": true
     },
     "dir:server::server/profile_types.py": {
-      "x": 6023,
-      "y": 49
+      "x": 1895,
+      "y": -1656,
+      "pinned": true
     },
     "dir:server::server/profiles.py": {
-      "x": -1213,
-      "y": 2881,
+      "x": -554,
+      "y": 2667,
       "pinned": true
     },
     "dir:server::server/protocol.py": {
-      "x": 7071,
-      "y": 610
+      "x": 2044,
+      "y": 58,
+      "pinned": true
     },
     "dir:server::server/runtime_state.py": {
-      "x": 1341,
-      "y": 2375,
+      "x": 733,
+      "y": 2240,
       "pinned": true
     },
     "dir:server::server/security.py": {
-      "x": 7101,
-      "y": 3090
+      "x": -3667,
+      "y": -700,
+      "pinned": true
     },
     "dir:server::server/serialization.py": {
-      "x": 1472,
-      "y": 1951
+      "x": 5012,
+      "y": -980,
+      "pinned": true
     },
     "dir:server::server/version.py": {
       "x": 650,
@@ -1534,8 +1473,8 @@
       "y": 634
     },
     "dir:tools": {
-      "x": 103,
-      "y": 818,
+      "x": 329,
+      "y": 789,
       "pinned": true
     },
     "dir:tools::tools/browser_test_runtime.py": {
@@ -1546,22 +1485,25 @@
       "x": 12,
       "y": 286
     },
-    "dir:tools::tools/deploy_console.py": {
-      "x": 273,
-      "y": 12
-    },
     "dir:worlds": {
-      "x": 1671,
-      "y": 55,
+      "x": 1728,
+      "y": 35,
+      "pinned": true
+    },
+    "group-1796786115591": {
+      "x": 129,
+      "y": 236,
       "pinned": true
     },
     "playwright.config.js": {
-      "x": 181,
-      "y": 12
+      "x": 421,
+      "y": -109,
+      "pinned": true
     },
     "playwright.perf.config.js": {
-      "x": 12,
-      "y": 12
+      "x": 923,
+      "y": 153,
+      "pinned": true
     },
     "run.py": {
       "x": 679,
@@ -1569,38 +1511,78 @@
       "pinned": true
     },
     "start_multiworld.py": {
-      "x": 1301,
-      "y": -3,
+      "x": 1187,
+      "y": -58,
       "pinned": true
     }
   },
-  "customGroups": [],
+  "customGroups": [
+    {
+      "id": "group-1796786115591",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    },
+    {
+      "id": "group-1796786118357",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    },
+    {
+      "id": "group-1796786122859",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    },
+    {
+      "id": "group-1796786133188",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    },
+    {
+      "id": "group-1796786135057",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    },
+    {
+      "id": "group-1796786186574",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    },
+    {
+      "id": "group-1796786187196",
+      "label": "Custom Module Group",
+      "x": 80,
+      "y": 80,
+      "width": 340,
+      "height": 240,
+      "memberIds": []
+    }
+  ],
   "virtualEdges": [],
   "wireTies": [
-    {
-      "id": "tie-1796701546866",
-      "x": 1592,
-      "y": 278,
-      "angle": 0,
-      "edgeIds": [
-        "server/app.py->server/accounts.py",
-        "server/app.py->server/broadcast.py",
-        "server/app.py=>dir:server/commands",
-        "server/app.py->server/config.py",
-        "server/app.py->server/instance_policy.py",
-        "server/app.py->server/connections.py",
-        "server/app.py=>dir:server/content",
-        "server/app.py->server/mc_api.py",
-        "server/app.py->server/mods.py",
-        "server/app.py->server/profiles.py",
-        "server/app.py->server/protocol.py",
-        "server/app.py->server/security.py",
-        "server/app.py=>dir:server/state",
-        "server/broadcast.py->server/app.py",
-        "dir:server/commands=>server/app.py"
-      ],
-      "strandSpacing": 7
-    },
     {
       "id": "tie-1796701770508",
       "x": -1443,
@@ -1856,18 +1838,6 @@
       "strandSpacing": 7
     },
     {
-      "id": "tie-1796702113617",
-      "x": -636,
-      "y": -203,
-      "angle": 0,
-      "edgeIds": [
-        "comp:server/services/actions.py=>dir:server/state",
-        "dir:server/services=>dir:server/state",
-        "dir:server/state=>comp:server/content/activities.py"
-      ],
-      "strandSpacing": 7
-    },
-    {
       "id": "tie-1796702274247",
       "x": 1198,
       "y": 240,
@@ -1961,8 +1931,8 @@
     },
     {
       "id": "tie-1796702947184",
-      "x": 2001,
-      "y": 1929,
+      "x": 896,
+      "y": 1567,
       "angle": 15,
       "edgeIds": [
         "server/content/draft.py->server/content/exit_props.py",
@@ -1973,13 +1943,28 @@
     },
     {
       "id": "tie-1796702969578",
-      "x": 2024,
-      "y": 2181,
+      "x": 792,
+      "y": 1572,
       "angle": 30,
       "edgeIds": [
         "server/content/draft.py->server/content/wall_props.py",
         "server/content/prop_definitions.py->server/content/wall_props.py",
         "server/content/worlds.py->server/content/wall_props.py"
+      ],
+      "strandSpacing": 7
+    },
+    {
+      "id": "tie-1796786327745",
+      "x": 1046,
+      "y": 914,
+      "angle": 15,
+      "edgeIds": [
+        "server/content/bundle.py->server/content/sounds.py",
+        "server/content/cards.py->server/content/sounds.py",
+        "server/content/cutscenes.py->server/content/sounds.py",
+        "server/content/prop_definitions.py->server/content/sounds.py",
+        "server/content/tasks.py->server/content/sounds.py",
+        "server/content/worlds.py->server/content/sounds.py"
       ],
       "strandSpacing": 7
     }
@@ -2010,6 +1995,18 @@
         "x": -201,
         "y": 656
       }
+    ],
+    "server/content/worlds.py->server/content/lighting.py": [
+      {
+        "id": "wp-1796786502041",
+        "x": -491,
+        "y": 1996
+      },
+      {
+        "id": "wp-1796786509669",
+        "x": -417,
+        "y": 2618
+      }
     ]
   },
   "mutedEdges": [],
@@ -2019,7 +2016,7 @@
   ],
   "notes": [],
   "visual": {
-    "showInspector": false,
+    "showInspector": true,
     "showMinimap": true,
     "showGrid": true,
     "showZoomPill": true,

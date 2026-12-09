@@ -25,6 +25,8 @@ from tests.common import (
 )
 
 
+
+
 class PropSurfaceServiceTests(ServiceTestCase):
     def setUp(self) -> None:
         super().setUp()
@@ -39,6 +41,15 @@ class PropSurfaceServiceTests(ServiceTestCase):
         buffer = io.BytesIO()
         image.save(buffer, format="PNG")
         return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
+
+    def test_legacy_vector_whiteboards_are_rejected(self) -> None:
+        with self.assertRaisesRegex(ValueError, "not supported"):
+            self.surfaces.save_whiteboard(
+                "room:test",
+                "custom:legacy",
+                self.account.id,
+                {"strokes": [{"color": "#d64545", "width": 4, "points": [[1, 2], [3, 4]]}], "texts": []},
+            )
 
     def test_sign_saves_are_last_write_wins_with_increasing_revisions(self) -> None:
         first = self.surfaces.save_sign("room:test", "custom:one", self.account.id, {"text": "First"})

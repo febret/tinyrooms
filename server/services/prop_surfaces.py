@@ -159,6 +159,11 @@ class PropSurfaceService:
             connection=connection,
         )
 
+    def materialize_whiteboard(self, raw_content: object) -> dict[str, object]:
+        """Convert generated image content into canonical image-backed content."""
+
+        return self._prepare_whiteboard_content(raw_content)
+
     def install_whiteboard(
         self,
         room_id: str,
@@ -198,7 +203,7 @@ class PropSurfaceService:
         if not isinstance(raw_content, dict):
             raise ValueError("Whiteboard content must be an object.")
         if "strokes" in raw_content or "texts" in raw_content:
-            raise ValueError("Legacy vector whiteboards are no longer supported.")
+            raise ValueError("Legacy vector whiteboards are not supported.")
         if "image" in raw_content:
             frame = validate_whiteboard_frame(raw_content.get("frame"))
             return self._store_upload(raw_content["image"], frame)
@@ -249,15 +254,24 @@ class PropSurfaceService:
         instance_id: str,
         content: dict[str, object],
     ) -> dict[str, object] | None:
-        """Upgrade stored legacy/upload content to canonical form when needed."""
+        """Upgrade stored image uploads to canonical form when needed."""
 
         if not isinstance(content, dict):
             return None
-        if "strokes" in content or "texts" in content or "image" in content:
+        if "strokes" in content or "texts" in content:
+            blank = _blank_whiteboard_content()
+            payload = json.dumps(blank, separators=(",", ":"))
+            with self._hub.transaction() as connection:
+                connection.execute(
+                    "UPDATE world.prop_surfaces SET content_json = ? WHERE room_id = ? AND instance_id = ?",
+                    (payload, room_id, instance_id),
+                )
+            return blank
+        if "image" in content:
             try:
                 upgraded = self._prepare_whiteboard_content(content)
             except ValueError as exc:
-                LOGGER.warning("legacy whiteboard unavailable: %s", exc)
+                LOGGER.warning("whiteboard upload unavailable: %s", exc)
                 return _blank_whiteboard_content()
             payload = json.dumps(upgraded, separators=(",", ":"))
             with self._hub.transaction() as connection:

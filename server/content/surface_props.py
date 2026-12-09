@@ -62,8 +62,6 @@ DEFAULT_WHITEBOARD_FRAME = {
     "main": "#7a5230",
     "accent": "#c9a45c",
 }
-# Caps used only when rasterizing pre-image vector whiteboards.
-
 DEFAULT_SIGN_SURFACE = {"text": DEFAULT_SIGN_TEXT}
 DEFAULT_WHITEBOARD_SURFACE = {
     "image_url": "",

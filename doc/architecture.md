@@ -117,8 +117,7 @@ files by [whiteboard_images.py](../server/services/whiteboard_images.py), and
 shared as `/assets/whiteboards/<sha256>.png` URLs plus frame metadata. The room
 editor's environment allowlist includes a validated `board_image` override for
 world-authored floor textures; layout updates carry the new image URL alongside
-palette and tiling. Pre-image vector whiteboards are only converted when the
-server is started with `--legacy-features svg-boards`.
+palette and tiling. Pre-image vector whiteboards are not supported.
 
 Diorama rooms (`board_type: diorama`) select their look with `board_design`
 (`tinytown`, `galaxy-vortex`, `splat-gallery`, or any design declared by an
