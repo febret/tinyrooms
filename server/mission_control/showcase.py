@@ -19,13 +19,14 @@ from fastapi.responses import FileResponse, JSONResponse
 from server.config import ConfigError, ensure_contained
 from server.content.common import ContentError
 from server.content.worlds import PropDefinition, load_propset
+from server.media_cache import MEDIA_CACHE_CONTROL
 from server.mission_control.config import MCConfig
 
 
 LOGGER = logging.getLogger("tinyrooms.mc")
 
 SHOWCASE_PREFIX = "/mission-control/showcase"
-MODEL_CACHE_CONTROL = "public, max-age=604800"
+MODEL_CACHE_CONTROL = MEDIA_CACHE_CONTROL
 MANIFEST_CACHE_CONTROL = "public, max-age=300"
 
 

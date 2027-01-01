@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, Response
 
 from server.base_path import render_html
 from server.config import AppConfig, ConfigError, ensure_contained
+from server.media_cache import media_headers
 from server.profiles import SessionRecord
 from server.security import CSRF_COOKIE, SESSION_COOKIE, require_matching_csrf, validate_origin
 
@@ -155,7 +156,12 @@ def serve_page(runtime, root: Path, requested_path: str) -> Response:
     if not candidate.is_file():
         raise HTTPException(status_code=404, detail="Not found.")
     media_type, _ = mimetypes.guess_type(candidate.name)
-    return render_html(candidate, runtime.config.base_path, media_type=media_type)
+    return render_html(
+        candidate,
+        runtime.config.base_path,
+        media_type=media_type,
+        headers=media_headers(candidate),
+    )
 
 
 def json_error(status_code: int, code: str, message: str) -> JSONResponse:

@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from server.base_path import BasePathMiddleware, render_html
 from server.config import ensure_contained
 from server.instance_policy import InstancePolicyStore
+from server.media_cache import MEDIA_CACHE_CONTROL, media_headers
 from server.mission_control import routes as mc_routes
 from server.mission_control import routes_users as mc_user_routes
 from server.mission_control.audit import McAuditLog
@@ -270,7 +271,7 @@ def create_mc_app(config: MCConfig) -> FastAPI:
         if not candidate.is_file():
             raise HTTPException(status_code=404, detail="App icon not found.")
         return FileResponse(candidate, media_type="image/png",
-                            headers={"Cache-Control": "public, max-age=604800"})
+                            headers={"Cache-Control": MEDIA_CACHE_CONTROL})
 
     @app.get("/sw.js")
     async def service_worker() -> Response:
@@ -293,7 +294,12 @@ def create_mc_app(config: MCConfig) -> FastAPI:
         candidate = _safe_ui_path(config.ui_path, requested_path)
         if candidate.is_file():
             media_type, _ = mimetypes.guess_type(candidate.name)
-            return render_html(candidate, config.base_path, media_type=media_type)
+            return render_html(
+                candidate,
+                config.base_path,
+                media_type=media_type,
+                headers=media_headers(candidate),
+            )
         raise HTTPException(status_code=404, detail="UI file not found.")
 
     return BasePathMiddleware(app, config.base_path)

@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from server.base_path import render_html
 from server.config import ConfigError, ensure_contained
+from server.media_cache import MEDIA_CACHE_CONTROL, PEEP_STICKER_CACHE_CONTROL, media_headers
 from server.routes.common import get_runtime
 from server.security import SESSION_COOKIE
 
@@ -132,7 +133,8 @@ def register_static_routes(app: FastAPI) -> None:
         runtime = get_runtime(request)
         candidate = _safe_path(runtime.config.app_path, requested_path)
         if candidate.is_file():
-            return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
+            headers = media_headers(candidate) or {"Cache-Control": "no-cache"}
+            return FileResponse(candidate, headers=headers)
         raise HTTPException(status_code=404, detail="App file not found.")
 
     @app.get("/shared/{requested_path:path}")
@@ -140,7 +142,8 @@ def register_static_routes(app: FastAPI) -> None:
         runtime = get_runtime(request)
         candidate = _safe_path(runtime.config.client_path / "shared", requested_path)
         if candidate.is_file():
-            return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
+            headers = media_headers(candidate) or {"Cache-Control": "no-cache"}
+            return FileResponse(candidate, headers=headers)
         raise HTTPException(status_code=404, detail="Shared tool file not found.")
 
     @app.get("/activities/{activity_name}/")
@@ -176,6 +179,7 @@ def register_static_routes(app: FastAPI) -> None:
                     runtime.config.base_path,
                     media_type=media_type,
                     document_path=f"/activities/{activity_name}/{requested_path}",
+                    headers=media_headers(candidate),
                 )
         raise HTTPException(status_code=404, detail="Activity file not found.")
 
@@ -185,7 +189,7 @@ def register_static_routes(app: FastAPI) -> None:
         for root in (runtime.config.stickers_path, runtime.config.custom_stickers_path):
             candidate = _safe_path(root, filename)
             if candidate.is_file():
-                return FileResponse(candidate)
+                return FileResponse(candidate, headers={"Cache-Control": MEDIA_CACHE_CONTROL})
         raise HTTPException(status_code=404, detail="Sticker asset not found.")
 
     @app.get("/assets/peep-stickers/{filename}")
@@ -195,7 +199,7 @@ def register_static_routes(app: FastAPI) -> None:
             raise HTTPException(status_code=404, detail="Peep sticker not found.")
         candidate = _safe_path(runtime.peep_collection.images_root, filename)
         if candidate.is_file():
-            return FileResponse(candidate, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+            return FileResponse(candidate, headers={"Cache-Control": PEEP_STICKER_CACHE_CONTROL})
         raise HTTPException(status_code=404, detail="Peep sticker not found.")
 
     @app.get("/assets/whiteboards/{filename}")
@@ -217,7 +221,7 @@ def register_static_routes(app: FastAPI) -> None:
         runtime = get_runtime(request)
         if runtime.world.image_path is None or not runtime.world.image_path.is_file():
             raise HTTPException(status_code=404, detail="World image not found.")
-        return FileResponse(runtime.world.image_path, headers={"Cache-Control": "public, max-age=60"})
+        return FileResponse(runtime.world.image_path, headers={"Cache-Control": MEDIA_CACHE_CONTROL})
 
     @app.get("/assets/world/{world_id}/world.css")
     async def world_stylesheet(world_id: str, request: Request) -> Response:
@@ -237,7 +241,7 @@ def register_static_routes(app: FastAPI) -> None:
         runtime = get_runtime(request)
         candidate = _safe_path(runtime.config.fx_path, filename)
         if candidate.is_file():
-            return FileResponse(candidate)
+            return FileResponse(candidate, headers={"Cache-Control": MEDIA_CACHE_CONTROL})
         raise HTTPException(status_code=404, detail="Effect asset not found.")
 
     @app.get("/assets/ui/{filename}")
@@ -249,7 +253,7 @@ def register_static_routes(app: FastAPI) -> None:
         return FileResponse(
             candidate,
             media_type="image/svg+xml",
-            headers={"Cache-Control": "public, max-age=60"},
+            headers={"Cache-Control": MEDIA_CACHE_CONTROL},
         )
 
     @app.get("/assets/sounds/{filename}")
@@ -260,7 +264,7 @@ def register_static_routes(app: FastAPI) -> None:
         for root in (runtime.world.root_path / "sounds", runtime.config.sounds_path):
             candidate = _safe_path(root, filename)
             if candidate.is_file():
-                return FileResponse(candidate, headers={"Cache-Control": "public, max-age=3600"})
+                return FileResponse(candidate, headers={"Cache-Control": MEDIA_CACHE_CONTROL})
         raise HTTPException(status_code=404, detail="Sound asset not found.")
 
     @app.get("/assets/{cardset}/{filename}")
@@ -269,7 +273,7 @@ def register_static_routes(app: FastAPI) -> None:
         for root in _cardset_roots(runtime):
             candidate = _safe_path(root, f"{cardset}/{filename}")
             if candidate.is_file():
-                return FileResponse(candidate)
+                return FileResponse(candidate, headers={"Cache-Control": MEDIA_CACHE_CONTROL})
         raise HTTPException(status_code=404, detail="Cardset asset not found.")
 
     @app.get("/assets/propsets/{propset}/{filename}")
@@ -278,7 +282,11 @@ def register_static_routes(app: FastAPI) -> None:
         for root in _propset_roots(runtime):
             candidate = _safe_path(root, f"{propset}/{filename}")
             if candidate.is_file():
-                return FileResponse(candidate, media_type=_asset_media_type(candidate))
+                return FileResponse(
+                    candidate,
+                    media_type=_asset_media_type(candidate),
+                    headers={"Cache-Control": MEDIA_CACHE_CONTROL},
+                )
         raise HTTPException(status_code=404, detail="Propset asset not found.")
 
     @app.get("/assets/mods/{mod_id}/props/{filename}")
@@ -289,7 +297,11 @@ def register_static_routes(app: FastAPI) -> None:
                 continue
             candidate = _safe_path(mod.props_path, filename)
             if candidate.is_file():
-                return FileResponse(candidate, media_type=_asset_media_type(candidate))
+                return FileResponse(
+                    candidate,
+                    media_type=_asset_media_type(candidate),
+                    headers={"Cache-Control": MEDIA_CACHE_CONTROL},
+                )
         raise HTTPException(status_code=404, detail="Mod prop asset not found.")
 
     @app.get("/assets/mods/{mod_id}/boards/{requested_path:path}")
@@ -318,5 +330,9 @@ def register_static_routes(app: FastAPI) -> None:
             raise HTTPException(status_code=404, detail="World asset not found.")
         candidate = _safe_path(runtime.world.root_path, f"{bucket}/{filename}")
         if candidate.is_file():
-            return FileResponse(candidate, media_type=_asset_media_type(candidate))
+            return FileResponse(
+                candidate,
+                media_type=_asset_media_type(candidate),
+                headers={"Cache-Control": MEDIA_CACHE_CONTROL},
+            )
         raise HTTPException(status_code=404, detail="World asset not found.")

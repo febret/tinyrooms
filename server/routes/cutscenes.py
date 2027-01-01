@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 
+from server.media_cache import media_headers
 from server.routes.common import get_runtime, require_session
 
 
@@ -39,7 +40,7 @@ async def cutscene_files(cutscene_name: str, requested_path: str, request: Reque
             continue
         if candidate.is_file():
             media_type, _ = mimetypes.guess_type(candidate.name)
-            return FileResponse(candidate, media_type=media_type)
+            return FileResponse(candidate, media_type=media_type, headers=media_headers(candidate))
     raise HTTPException(status_code=404, detail="Cutscene file not found.")
 
 
